@@ -1,4 +1,4 @@
-<title>Noga Eats</title>
+<title>נוגה אוכלת</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6,32 +6,34 @@
 <style>
 /* VOICE everyday, family kitchen
    IDEA the weekly meal chart stuck on the fridge, one row per day
-   PICTURE the week itself: seven day rows, two meal tiles each, plus a food-group balance band
+   PICTURE the week itself: day rows of meal tiles, plus a food-group balance band
    COLOUR white ground, tomato red field, olive green support, turmeric accent
-   TYPE Rubik 800 display + Rubik text (reads Hebrew too)
-   LAYOUT tomato header band with week + actions; balance band; day rows; on phone tiles sit side by side under the day */
+   TYPE Rubik 800 display + Rubik text (Hebrew)
+   LAYOUT tomato header band with week + tabs; balance band; day rows; phone: day label above a two-column tile grid */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#17130f);--ink:light-dark(#201a15,#f4ede6);--soft:light-dark(#6f655c,#b3a89d);
 --line:light-dark(#ece4dc,#352d26);--panel:light-dark(#faf6f2,#211b16);
---tomato:light-dark(#d4402a,#ef6a52);--tomatoInk:#fff;--olive:light-dark(#5c7a1f,#a5c25a);--sun:light-dark(#e9a800,#f5c542);
---g-protein:#c8553d;--g-veg:#5c8a2a;--g-fruit:#e08a00;--g-grain:#9a7b4f;--g-dairy:#3d7ab8}
+--tomato:light-dark(#d4402a,#ef6a52);--olive:light-dark(#5c7a1f,#a5c25a);--sun:light-dark(#e9a800,#f5c542);
+--g-protein:#c8553d;--g-veg:#5c8a2a;--g-fruit:#e08a00;--g-grain:#9a7b4f;--g-dairy:#3d7ab8;--f:Rubik,system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow-x:clip;margin:0}
+button,input,textarea{font-family:var(--f)}
 .gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1100px;margin:0 auto}
-header{background:var(--tomato);color:var(--tomatoInk);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:18px}
+header{background:var(--tomato);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:18px}
 .hrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
-h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;letter-spacing:-.01em;margin:0}
 .sub{margin:4px 0 0;opacity:.9;font-size:15px}
 .weeknav{display:flex;align-items:center;gap:6px;font-weight:500}
-.weeknav button{background:rgba(255,255,255,.18);color:#fff;border:0;width:40px;height:40px;border-radius:50%;font:700 18px Rubik,system-ui,sans-serif;cursor:pointer}
-.weeknav span{min-width:9.5em;text-align:center;white-space:nowrap}
+.weeknav button{background:rgba(255,255,255,.18);color:#fff;border:0;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+.weeknav span{min-width:9em;text-align:center;white-space:nowrap}
 nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
-nav button{border:0;background:transparent;color:#fff;font:500 15px Rubik,system-ui,sans-serif;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;opacity:.85}
+nav button{border:0;background:transparent;color:#fff;font-size:15px;font-weight:500;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;opacity:.85}
 nav button[aria-current=true]{background:#fff;color:var(--tomato);opacity:1}
-main{padding-block:20px 60px}
-.btn{font:500 15px Rubik,system-ui,sans-serif;border-radius:12px;padding:10px 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+main{padding-block:20px 110px}
+.btn{font-size:15px;font-weight:500;border-radius:12px;padding:10px 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px;white-space:nowrap}
 .btn.pri{background:var(--olive);border-color:var(--olive);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
@@ -40,26 +42,28 @@ main{padding-block:20px 60px}
 .balance{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:22px}
 .bal{background:var(--panel);border-radius:14px;padding:10px 12px}
 .bal b{display:block;font-size:14px;font-weight:500}
-.bal .n{font:800 26px Rubik,system-ui,sans-serif;letter-spacing:-.02em}
-.bal .n small{font:400 13px Rubik,system-ui,sans-serif;color:var(--soft)}
+.bal .n{font-weight:800;font-size:26px}
+.bal .n small{font-weight:400;font-size:13px;color:var(--soft)}
 .track{height:7px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}
 .track i{display:block;height:100%;border-radius:9px}
 .days{display:grid;gap:10px}
-.day{display:grid;grid-template-columns:6.5em minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.day{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .day.today .dname b{color:var(--tomato)}
-.dname b{display:block;font:700 18px Rubik,system-ui,sans-serif}
+.dname b{display:block;font-weight:700;font-size:18px}
 .dname span{font-size:13px;color:var(--soft)}
-.tile{text-align:start;border:0;border-radius:14px;padding:10px 12px;cursor:pointer;background:var(--panel);color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:3px;border-inline-start:5px solid var(--k,var(--olive))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tile{text-align:start;border:0;border-radius:14px;padding:10px 12px;cursor:pointer;background:var(--panel);color:var(--ink);font-size:16px;display:flex;flex-direction:column;gap:3px;border-inline-start:5px solid var(--k,var(--line));position:relative}
 .tile:hover{filter:brightness(.97)}
+.tile.add{border:1.5px dashed var(--line);background:transparent;color:var(--soft);justify-content:center;min-height:90px}
+.tile.sel{outline:3px solid var(--olive);outline-offset:-1px}
 .tile .when{font-size:13px;color:var(--soft);display:flex;gap:8px;flex-wrap:wrap}
-.tile .nm{font-weight:700;line-height:1.25}
-.tile .he{font-size:14px;color:var(--soft)}
+.tile .nm{font-weight:700;line-height:1.3}
 .dots{display:flex;gap:4px;margin-top:auto;padding-top:4px;align-items:center}
 .dots i{width:9px;height:9px;border-radius:50%}
 .ate{font-size:12px;margin-inline-start:auto;color:var(--soft)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin:12px 0 0}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:5px}
-@media(max-width:640px){.bal{padding:8px}.bal b{font-size:13px}.bal .n{font-size:21px}.bal .n small{display:block;font-size:12px}.day{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dname{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}}
+@media(max-width:640px){.bal{padding:8px}.bal b{font-size:13px}.bal .n{font-size:21px}.bal .n small{display:block;font-size:12px}.day{grid-template-columns:minmax(0,1fr)}.dname{display:flex;gap:8px;align-items:baseline}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .empty{background:var(--panel);border-radius:18px;padding:28px;text-align:center}
 .empty h2{margin:0 0 6px;font-size:24px}
 .aisle h3{font-size:17px;margin:20px 0 6px;color:var(--olive)}
@@ -69,17 +73,26 @@ main{padding-block:20px 60px}
 .gi.done .t{text-decoration:line-through;color:var(--soft)}
 .gi small{display:block;color:var(--soft);font-size:13px}
 .panel{background:var(--panel);border-radius:16px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:19px;margin:0 0 4px}
 label.f{display:block;font-weight:500;margin-bottom:12px}
 label.f span{display:block;font-size:14px;color:var(--soft);font-weight:400}
-input[type=text],input[type=time],textarea{font:16px Rubik,system-ui,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
-textarea{min-height:70px;resize:vertical}
+input[type=text],input[type=time],textarea{font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
+textarea{min-height:80px;resize:vertical}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px}
-[hidden]{display:none!important}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:8px 12px;margin-bottom:14px}
+.times label{font-size:14px;font-weight:500}
+.drow{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.drow b{font-weight:500}
+.ck{display:flex;flex-wrap:wrap;gap:6px}
+.ck label{position:relative}
+.ck input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.ck span{display:inline-block;font-size:13px;padding:7px 11px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);white-space:nowrap}
+.ck input:checked+span{background:var(--olive);border-color:var(--olive);color:#fff}
+.ck input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .sheet{position:fixed;inset:0;background:rgba(20,14,10,.5);z-index:50;display:flex;justify-content:center;align-items:flex-end}
 .sheet .card{background:var(--bg);width:100%;max-width:680px;max-height:92svh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px max(18px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px))}
 @media(min-width:700px){.sheet{align-items:center}.sheet .card{border-radius:22px}}
-.card h2{font:800 28px/1.1 Rubik,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
-.card .he{color:var(--soft);font-size:17px;margin:2px 0 8px}
+.card h2{font-weight:800;font-size:28px;line-height:1.15;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
 .chip{font-size:13px;padding:4px 10px;border-radius:999px;color:#fff}
 .card h3{font-size:17px;margin:18px 0 6px}
@@ -87,32 +100,45 @@ textarea{min-height:70px;resize:vertical}
 .card li{margin-bottom:5px}
 .tip{background:color-mix(in srgb,var(--sun) 18%,var(--bg));border-radius:12px;padding:10px 12px;font-size:15px;margin-top:12px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{font:500 14px Rubik,system-ui,sans-serif;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
+.seg button{font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--olive);border-color:var(--olive);color:#fff}
-.x{float:right;border:0;background:var(--panel);color:var(--ink);width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
-.lrow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.x{float:inline-end;border:0;background:var(--panel);color:var(--ink);width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
+.change{background:var(--panel);border-radius:16px;padding:14px;margin-top:18px}
+.change h3{margin-top:0}
+.row{display:flex;gap:8px;align-items:center}
+.row input{margin-top:0}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.selbar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.selbar input{flex:1 1 14em;margin-top:0}
+.lrow{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .lrow .sm{color:var(--soft);font-size:14px}
 .note{font-size:13px;color:var(--soft);margin-top:24px}
 </style>
 
+<div dir="rtl" lang="he">
 <header class="gut"><div class="wrap">
   <div class="hrow">
-    <div><h1>Noga Eats</h1><p class="sub" id="sub">Afternoon meal & dinner, Israeli home cooking</p></div>
-    <div class="weeknav"><button id="prev" aria-label="Previous week">‹</button><span id="wk"></span><button id="next" aria-label="Next week">›</button></div>
+    <div><h1>נוגה אוכלת</h1><p class="sub">תפריט שבועי, מתכונים ורשימת קניות, אוכל ישראלי ביתי</p></div>
+    <div class="weeknav"><button id="prev" aria-label="השבוע הקודם">→</button><span id="wk"></span><button id="next" aria-label="השבוע הבא">←</button></div>
   </div>
-  <nav id="tabs"><button data-v="week">Week menu</button><button data-v="shop">Groceries</button><button data-v="log">Diary</button><button data-v="set">Settings</button></nav>
+  <nav id="tabs"><button data-v="week">תפריט שבועי</button><button data-v="shop">קניות ומה שיש בבית</button><button data-v="log">יומן</button><button data-v="set">הגדרות</button></nav>
 </div></header>
 <main class="gut"><div class="wrap" id="view"></div></main>
+<div class="selbar gut" id="selbar" hidden><div class="wrap"><b id="selcount"></b><input type="text" id="selwish" placeholder="מה לשנות? למשל: יותר דגים, משהו בלי בישול"><button class="btn pri" id="selgo">החלפה עם Claude</button><button class="btn" id="selx">ביטול</button><span class="status" id="selst"></span></div></div>
 <div class="sheet" id="sheet" hidden><div class="card" id="card"></div></div>
+</div>
 
 <script>
 {
-const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const GROUPS={protein:["Protein & iron","var(--g-protein)",7,"Protein"],veg:["Vegetables","var(--g-veg)",7,"Veg"],fruit:["Fruit","var(--g-fruit)",5,"Fruit"],grain:["Grains & starch","var(--g-grain)",7,"Grains"],dairy:["Dairy","var(--g-dairy)",6,"Dairy"]};
-const KINDS={pie:"#c8553d",salad:"#5c8a2a",soup:"#d08b1a",patties:"#a2512f",porridge:"#b89b6a",pancakes:"#e0a400",eggs:"#e9b400",grain:"#9a7b4f",sandwich:"#7a8f3a",bowl:"#3d7ab8",stew:"#b0412e",fish:"#2f7fa0"};
-const AISLES=["Produce","Fridge & dairy","Meat & fish","Bread & grains","Pantry","Freezer"];
-const ATE={all:"Ate it all",most:"Most",little:"A little",refused:"Refused"};
-const SLOTLBL={a:"Afternoon",d:"Dinner"};
+const DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+const SLOTS={wake:["השכמה","07:00"],breakfast:["ארוחת בוקר","09:00"],prelunch:["ביניים","11:00"],lunch:["ארוחת צהריים","13:45"],afternoon:["ארוחת ארבע","16:15"],dinner:["ארוחת ערב","18:15"]};
+const SLOTKEYS=Object.keys(SLOTS);
+const GROUPS={protein:["חלבון וברזל","var(--g-protein)",.45,"חלבון"],veg:["ירקות","var(--g-veg)",.5,"ירקות"],fruit:["פירות","var(--g-fruit)",.35,"פירות"],grain:["דגנים ופחמימות","var(--g-grain)",.5,"דגנים"],dairy:["מוצרי חלב","var(--g-dairy)",.4,"חלב"]};
+const KINDS={pie:"#c8553d",salad:"#5c8a2a",soup:"#d08b1a",patties:"#a2512f",porridge:"#b89b6a",pancakes:"#e0a400",eggs:"#e9b400",grain:"#9a7b4f",sandwich:"#7a8f3a",bowl:"#3d7ab8",stew:"#b0412e",fish:"#2f7fa0",fruit:"#e08a00"};
+const AISLES=["ירקות ופירות","מקרר ומוצרי חלב","בשר ודגים","לחם ודגנים","מזווה","מקפיא"];
+const UNITS={p:"יח'",g:"גרם",ml:'מ"ל',c:"כוס",T:"כף",t:"כפית",sl:"פרוסות",b:"צרור",pn:"קורט"};
+const ATE={all:"אכלה הכל",most:"רוב",little:"קצת",refused:"סירבה"};
+const DEFAULT_SCHED={0:["afternoon","dinner"],1:["afternoon","dinner"],2:["afternoon","dinner"],3:["afternoon","dinner"],4:["afternoon","dinner"],5:["wake","breakfast","prelunch","lunch","afternoon"],6:SLOTKEYS.slice()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
@@ -120,240 +146,290 @@ const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const fromYmd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const sunday=d=>addDays(new Date(d.getFullYear(),d.getMonth(),d.getDate()),-d.getDay());
-const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const fmt=d=>d.getDate()+"."+(d.getMonth()+1);
 const toMin=t=>{const[h,m]=String(t||"0:0").split(":").map(Number);return h*60+(m||0)};
 const toTime=m=>{m=(m+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)};
 
-/* Starter menu: works without the AI, and feeds swaps when the AI is off */
-const I=(item,qty,unit,aisle)=>({item,qty,unit,aisle:AISLES[aisle]});
-const STARTER=[
- {slot:"a",name:"Zucchini & cottage mini pashtidas",he:"פשטידות קישוא וקוטג' קטנות",kind:"pie",desc:"Soft cheesy muffin-size pies with peeled cucumber spears.",groups:["dairy","veg","grain"],prepMins:35,recipe:{servings:"12 mini (Noga eats 2, freeze the rest)",ingredients:[I("zucchini",2,"pcs",0),I("cottage cheese 5%",250,"g",1),I("eggs",2,"pcs",1),I("whole-wheat flour",4,"tbsp",3),I("grated yellow cheese",50,"g",1),I("cucumber",1,"pcs",0)],steps:["Heat the oven to 180°C and grease a mini-muffin tray.","Grate the zucchini and squeeze out the water in a clean towel.","Mix with the cottage cheese, eggs, flour and half the yellow cheese. No salt needed.","Spoon into the tray, top with the rest of the cheese and bake 20–25 minutes until set and golden.","Serve warm with peeled cucumber spears."],tips:"Peel the cucumber and cut long spears she can hold. Extras freeze well for a month."}},
- {slot:"d",name:"Chicken kofta in tomato sauce with rice",he:"קציצות עוף ברוטב עגבניות עם אורז",kind:"patties",desc:"Little thigh-meat meatballs simmered soft in tomato, over rice.",groups:["protein","veg","grain"],prepMins:40,recipe:{servings:"Family dinner, about 20 small kofta",ingredients:[I("ground chicken thigh",300,"g",2),I("carrot",1,"pcs",0),I("onion",1,"pcs",0),I("parsley",0.5,"bunch",0),I("crushed tomatoes (can)",400,"g",4),I("basmati rice",0.5,"cup",3),I("olive oil",1,"tbsp",4)],steps:["Finely grate the carrot and half the onion; chop the parsley.","Mix into the chicken and roll small 2 cm balls.","Sauté the rest of the onion in the oil, add the crushed tomatoes and half a cup of water, simmer 5 minutes.","Add the kofta, cover and cook on low for 20 minutes.","Cook the rice. Halve or mash kofta for Noga."],tips:"Thigh meat stays softer than breast. Cut one open to check the centre is fully cooked."}},
- {slot:"a",name:"Pita, hummus & avocado with clementine",he:"פיתה עם חומוס ואבוקדו וקלמנטינה",kind:"sandwich",desc:"Strips of soft pita spread with hummus and mashed avocado.",groups:["grain","protein","fruit"],prepMins:5,recipe:{servings:"1 toddler portion",ingredients:[I("whole-wheat pita",1,"pcs",3),I("hummus",3,"tbsp",1),I("avocado",0.5,"pcs",0),I("clementine",1,"pcs",0)],steps:["Warm the pita for a few seconds.","Spread a thin layer of hummus and mash avocado on top.","Cut into strips she can hold.","Peel the clementine, remove seeds and halve each segment."],tips:"Store hummus can be salty: a thin spread is plenty, or loosen it with lemon and water."}},
- {slot:"d",name:"Majadra with yogurt",he:"מג'דרה עם יוגורט",kind:"grain",desc:"Rice and lentils with sweet fried onions, yogurt and soft pepper strips.",groups:["protein","grain","dairy","veg"],prepMins:45,recipe:{servings:"Family dinner",ingredients:[I("brown lentils",0.5,"cup",4),I("basmati rice",0.5,"cup",3),I("onion",2,"pcs",0),I("olive oil",2,"tbsp",4),I("cumin",0.5,"tsp",4),I("natural yogurt 3%",150,"g",1),I("red pepper",0.5,"pcs",0)],steps:["Rinse the lentils and cook in water about 15 minutes until just soft; drain.","Slowly fry thinly sliced onions in the oil 15–20 minutes until deep golden.","Add the rice, cumin, lentils and 1 cup boiling water; cover and cook 15 minutes on low.","Stir in half the onions. Steam the pepper strips 5 minutes until soft.","Serve with a spoon of yogurt."],tips:"The pepper is there on purpose: vitamin C helps her absorb the iron from the lentils."}},
- {slot:"a",name:"Banana-oat pancakes with yogurt",he:"פנקייק בננה ושיבולת שועל",kind:"pancakes",desc:"Three-ingredient mini pancakes, yogurt to dip and strawberries.",groups:["grain","fruit","dairy"],prepMins:20,recipe:{servings:"About 8 mini pancakes",ingredients:[I("ripe banana",1,"pcs",0),I("eggs",1,"pcs",1),I("quick oats",40,"g",4),I("cinnamon",0.25,"tsp",4),I("natural yogurt 3%",150,"g",1),I("strawberries",4,"pcs",0)],steps:["Mash the banana, whisk in the egg, then the oats and cinnamon. Rest 5 minutes.","Cook small spoonfuls in a lightly oiled pan over medium-low, about 2 minutes a side.","Serve with yogurt to dip and quartered strawberries."],tips:"Extras keep 2 days in the fridge. Strawberries are in season in Israel now."}},
- {slot:"d",name:"Spinach & ricotta pashtida",he:"פשטידת תרד וריקוטה",kind:"pie",desc:"A soft baked spinach pie; half is saved for tomorrow afternoon.",groups:["veg","dairy","protein"],prepMins:50,recipe:{servings:"20 cm dish, two meals",ingredients:[I("frozen chopped spinach",400,"g",5),I("ricotta",250,"g",1),I("eggs",3,"pcs",1),I("grated yellow cheese",100,"g",1),I("whole-wheat flour",3,"tbsp",3),I("nutmeg",1,"pinch",4)],steps:["Thaw the spinach and squeeze it dry.","Mix with the ricotta, eggs, flour, nutmeg and most of the cheese.","Pour into a greased 20 cm dish and top with the remaining cheese.","Bake at 180°C for about 35 minutes; rest 10 minutes before cutting."],tips:"Keep half covered in the fridge for Wednesday's afternoon meal."}},
- {slot:"a",name:"Spinach pashtida with soft tomatoes",he:"פשטידת תרד מאתמול",kind:"pie",desc:"Yesterday's pashtida, warmed, with quartered cherry tomatoes.",groups:["veg","dairy","protein"],prepMins:5,leftoverOf:"Spinach & ricotta pashtida",recipe:{servings:"1 toddler portion",ingredients:[I("cherry tomatoes",4,"pcs",0)],steps:["Warm a square of yesterday's pashtida.","Quarter the cherry tomatoes lengthwise."],tips:"Always quarter cherry tomatoes at this age."}},
- {slot:"d",name:"Salmon patties, mash & soft carrots",he:"קציצות סלמון, פירה וגזר",kind:"fish",desc:"Bone-free salmon patties baked golden, with buttery mash.",groups:["protein","grain","veg"],prepMins:45,recipe:{servings:"Family dinner, about 10 patties",ingredients:[I("salmon fillet",250,"g",2),I("potatoes",3,"pcs",0),I("eggs",1,"pcs",1),I("dill",0.25,"bunch",0),I("breadcrumbs",3,"tbsp",3),I("carrot",2,"pcs",0),I("butter",1,"tbsp",1),I("whole milk",50,"ml",1)],steps:["Boil the potatoes until soft. Take a third for the patties; mash the rest with butter and warm milk.","Steam carrot sticks about 10 minutes until very soft.","Remove skin and every bone from the salmon, chop finely, and mix with the egg, dill, breadcrumbs and reserved potato.","Shape small patties and bake at 200°C for 15 minutes, turning once."],tips:"Run your fingers along the fillet to find pin bones before chopping."}},
- {slot:"a",name:"Semolina porridge with pear",he:"דייסת סולת עם אגס",kind:"porridge",desc:"Creamy milk semolina sweetened only with soft pear.",groups:["grain","dairy","fruit"],prepMins:10,recipe:{servings:"1 toddler portion",ingredients:[I("whole milk",200,"ml",1),I("semolina",2,"tbsp",4),I("pear",1,"pcs",0),I("cinnamon",1,"pinch",4)],steps:["Peel and finely dice the pear; soften 3 minutes in a splash of water.","Bring the milk to a simmer and whisk the semolina in slowly.","Stir 3–4 minutes until thick, add cinnamon, let it cool.","Top with the pear."],tips:"No sugar needed; the pear does the sweetening."}},
- {slot:"d",name:"Mild shakshuka with bread",he:"שקשוקה עדינה עם לחם",kind:"eggs",desc:"Sweet pepper and tomato sauce with fully set eggs, bread to dip.",groups:["protein","veg","grain"],prepMins:30,recipe:{servings:"Family dinner",ingredients:[I("eggs",3,"pcs",1),I("ripe tomatoes",4,"pcs",0),I("red pepper",1,"pcs",0),I("onion",0.5,"pcs",0),I("olive oil",1,"tbsp",4),I("sweet paprika",0.5,"tsp",4),I("whole-wheat bread",2,"slices",3)],steps:["Sauté diced onion and pepper in the oil about 8 minutes until soft.","Add grated tomatoes and paprika; simmer 10 minutes.","Make wells, crack in the eggs, cover and cook until whites and yolks are fully set, about 8 minutes.","For Noga: chop the egg into the sauce and serve with bread fingers to dip."],tips:"Keep it mild with no chili, and make sure her yolk is fully cooked."}},
- {slot:"a",name:"Gvina levana, tahini & banana with toast fingers",he:"גבינה לבנה עם טחינה, בננה וטוסט",kind:"bowl",desc:"White cheese swirled with tahini, banana and crisp-soft toast.",groups:["dairy","protein","fruit","grain"],prepMins:5,recipe:{servings:"1 toddler portion",ingredients:[I("gvina levana 5%",100,"g",1),I("raw tahini",1,"tsp",4),I("banana",0.5,"pcs",0),I("whole-wheat bread",1,"slices",3)],steps:["Stir the tahini into the cheese.","Quarter the banana lengthwise.","Lightly toast the bread and cut into fingers for dipping."],tips:"Tahini adds iron and calcium; raw tahini, not prepared with salt."}},
- {slot:"d",name:"Friday chicken soup with ptitim",he:"מרק עוף עם ירקות ופתיתים",kind:"soup",desc:"Classic Friday soup: soft vegetables, shredded chicken, ptitim.",groups:["protein","veg","grain"],prepMins:90,recipe:{servings:"Big pot, family Shabbat dinner",ingredients:[I("chicken thighs or drumsticks",600,"g",2),I("carrot",3,"pcs",0),I("celery root",1,"pcs",0),I("zucchini",1,"pcs",0),I("potatoes",1,"pcs",0),I("dill",0.25,"bunch",0),I("ptitim",0.5,"cup",3)],steps:["Cover the chicken with about 2.5 L water, bring to a boil and skim.","Add the vegetables in chunks and simmer covered for 1 hour.","Cook the ptitim separately.","Shred the chicken off the bone.","For Noga: soft vegetables, chicken and ptitim with a little cooled broth, or drained as finger food."],tips:"Salt the grown-ups' bowls only."}},
- {slot:"a",name:"Finely diced Israeli salad with labaneh",he:"סלט ישראלי קצוץ דק עם לבנה",kind:"salad",desc:"Tiny-dice tomato, cucumber and pepper with labaneh on challah.",groups:["veg","dairy","grain"],prepMins:10,recipe:{servings:"1 toddler portion",ingredients:[I("tomato",1,"pcs",0),I("cucumber",1,"pcs",0),I("red pepper",0.25,"pcs",0),I("lemon",0.25,"pcs",0),I("olive oil",1,"tsp",4),I("labaneh",2,"tbsp",1),I("challah",1,"slices",3)],steps:["Dice tomato, peeled cucumber and pepper very small (3–5 mm).","Dress with the oil and a squeeze of lemon; no salt.","Spread labaneh on challah and cut into fingers."],tips:"If she struggles with raw pepper, grate it or leave it out."}},
- {slot:"d",name:"Oven chicken strips, sweet potato & tahini",he:"שניצלונים בתנור, בטטה וטחינה",kind:"patties",desc:"Sesame-crumb chicken fingers with roasted sweet potato and broccoli.",groups:["protein","veg","grain"],prepMins:40,recipe:{servings:"Family dinner",ingredients:[I("chicken breast",300,"g",2),I("eggs",1,"pcs",1),I("breadcrumbs",0.5,"cup",3),I("sesame seeds",1,"tbsp",4),I("sweet potato",2,"pcs",0),I("broccoli",1,"pcs",0),I("olive oil",2,"tbsp",4),I("raw tahini",2,"tbsp",4),I("lemon",0.5,"pcs",0)],steps:["Heat the oven to 200°C. Roast sweet potato wedges and broccoli florets with oil for about 25 minutes.","Cut the chicken into finger strips, dip in beaten egg, then crumbs mixed with sesame.","Bake on an oiled tray 15–18 minutes, turning once.","Thin the tahini with lemon and water into a runny dip."],tips:"Slice her strips thinly across the grain so they're easy to chew."}}
-];
-const STARTER_ORDER=[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13]];
+/* Starter menu (works without the AI; also the swap pool when the AI is off) */
+const I=(item,qty,u,a)=>({item,qty,unit:UNITS[u],aisle:AISLES[a]});
+const M=(name,kind,desc,groups,prepMins,servings,ingredients,steps,tips,leftoverOf)=>({name,kind,desc,groups,prepMins,leftoverOf:leftoverOf||null,recipe:{servings,ingredients,steps,tips}});
+const STARTER={
+"0-afternoon":M("פשטידות קישוא וקוטג' קטנות","pie","פשטידות רכות בגודל מאפין עם מקלות מלפפון קלוף.",["dairy","veg","grain"],35,"12 קטנות (נוגה אוכלת 2, את השאר מקפיאים)",[I("קישוא",2,"p",0),I("קוטג' 5%",250,"g",1),I("ביצים",2,"p",1),I("קמח מלא",4,"T",3),I("גבינה צהובה מגוררת",50,"g",1),I("מלפפון",1,"p",0)],["מחממים תנור ל-180 מעלות ומשמנים תבנית מאפינס קטנים.","מגררים את הקישוא וסוחטים היטב את הנוזלים במגבת נקייה.","מערבבים עם הקוטג', הביצים, הקמח וחצי מהגבינה. אין צורך במלח.","ממלאים את התבנית, מפזרים את שאר הגבינה ואופים 20–25 דקות עד שמתייצב ומזהיב.","מגישים פושר עם מקלות מלפפון קלוף."],"קולפים את המלפפון וחותכים למקלות ארוכים שנוח לה להחזיק. העודפים נשמרים בהקפאה עד חודש."),
+"0-dinner":M("קציצות עוף ברוטב עגבניות עם אורז","patties","קציצות קטנות מבשר שוק שמתבשלות רכות ברוטב, על אורז.",["protein","veg","grain"],40,"ארוחה משפחתית, כ-20 קציצות קטנות",[I("עוף טחון (שוק)",300,"g",2),I("גזר",1,"p",0),I("בצל",1,"p",0),I("פטרוזיליה",0.5,"b",0),I("עגבניות מרוסקות (קופסה)",400,"g",4),I("אורז בסמטי",0.5,"c",3),I("שמן זית",1,"T",4)],["מגררים דק את הגזר וחצי מהבצל וקוצצים את הפטרוזיליה.","מערבבים עם העוף ומגלגלים כדורים קטנים של 2 ס\"מ.","מטגנים קלות את שאר הבצל בשמן, מוסיפים עגבניות מרוסקות וחצי כוס מים ומבשלים 5 דקות.","מוסיפים את הקציצות, מכסים ומבשלים 20 דקות על אש קטנה.","מבשלים את האורז. לנוגה חוצים או מועכים את הקציצות."],"בשר שוק נשאר רך יותר מחזה. פותחים קציצה אחת כדי לוודא שהיא מבושלת עד הסוף."),
+"1-afternoon":M("פיתה עם חומוס, אבוקדו וקלמנטינה","sandwich","רצועות פיתה רכה עם חומוס ואבוקדו מעוך.",["grain","protein","fruit"],5,"מנה אחת",[I("פיתה מקמח מלא",1,"p",3),I("חומוס",3,"T",1),I("אבוקדו",0.5,"p",0),I("קלמנטינה",1,"p",0)],["מחממים את הפיתה כמה שניות.","מורחים שכבה דקה של חומוס ומועכים מעליה אבוקדו.","חותכים לרצועות שנוח לה להחזיק.","מקלפים את הקלמנטינה, מוציאים גרעינים וחוצים כל פלח."],"חומוס קנוי יכול להיות מלוח: מספיקה שכבה דקה, או לדלל עם לימון ומים."),
+"1-dinner":M("מג'דרה עם יוגורט","grain","אורז ועדשים עם בצל מטוגן מתוק, יוגורט ורצועות פלפל רכות.",["protein","grain","dairy","veg"],45,"ארוחה משפחתית",[I("עדשים חומות",0.5,"c",4),I("אורז בסמטי",0.5,"c",3),I("בצל",2,"p",0),I("שמן זית",2,"T",4),I("כמון",0.5,"t",4),I("יוגורט טבעי 3%",150,"g",1),I("פלפל אדום",0.5,"p",0)],["שוטפים את העדשים ומבשלים במים כ-15 דקות עד שמתרככות; מסננים.","מטגנים לאט בצל פרוס דק בשמן 15–20 דקות עד שהוא שחום.","מוסיפים את האורז, הכמון, העדשים וכוס מים רותחים; מכסים ומבשלים 15 דקות על אש קטנה.","מערבבים פנימה חצי מהבצל. מאדים רצועות פלפל 5 דקות עד שמתרככות.","מגישים עם כף יוגורט."],"הפלפל כאן בכוונה: ויטמין C עוזר לספוג את הברזל מהעדשים."),
+"2-afternoon":M("פנקייק בננה ושיבולת שועל עם יוגורט","pancakes","פנקייקים קטנים משלושה מרכיבים, יוגורט לטבילה ותותים.",["grain","fruit","dairy"],20,"כ-8 פנקייקים קטנים",[I("בננה בשלה",1,"p",0),I("ביצים",1,"p",1),I("שיבולת שועל דקה",40,"g",4),I("קינמון",1,"pn",4),I("יוגורט טבעי 3%",150,"g",1),I("תותים",4,"p",0)],["מועכים את הבננה, טורפים פנימה את הביצה ואז את שיבולת השועל והקינמון. מחכים 5 דקות.","מטגנים כפות קטנות במחבת משומנת קלות על אש בינונית-נמוכה, כ-2 דקות לכל צד.","מגישים עם יוגורט לטבילה ותותים חתוכים לרבעים."],"העודפים נשמרים יומיים במקרר. עכשיו עונת התותים."),
+"2-dinner":M("פשטידת תרד וריקוטה","pie","פשטידת תרד רכה; חצי נשמר לארוחת ארבע של מחר.",["veg","dairy","protein"],50,"תבנית 20 ס\"מ, לשתי ארוחות",[I("תרד קפוא קצוץ",400,"g",5),I("ריקוטה",250,"g",1),I("ביצים",3,"p",1),I("גבינה צהובה מגוררת",100,"g",1),I("קמח מלא",3,"T",3),I("אגוז מוסקט",1,"pn",4)],["מפשירים את התרד וסוחטים היטב.","מערבבים עם הריקוטה, הביצים, הקמח, המוסקט ורוב הגבינה.","יוצקים לתבנית משומנת בקוטר 20 ס\"מ ומפזרים את שאר הגבינה.","אופים ב-180 מעלות כ-35 דקות ונותנים לנוח 10 דקות לפני חיתוך."],"שומרים חצי מכוסה במקרר לארוחת הארבע של יום רביעי."),
+"3-afternoon":M("פשטידת תרד מאתמול עם עגבניות שרי","pie","הפשטידה מאתמול, מחוממת, עם עגבניות שרי ברבעים.",["veg","dairy","protein"],5,"מנה אחת",[I("עגבניות שרי",4,"p",0)],["מחממים ריבוע מהפשטידה של אתמול.","חותכים את עגבניות השרי לרבעים לאורך."],"בגיל הזה תמיד חותכים עגבניות שרי לרבעים.","פשטידת תרד וריקוטה"),
+"3-dinner":M("קציצות סלמון, פירה וגזר רך","fish","קציצות סלמון בלי עצמות, אפויות, עם פירה חמאתי.",["protein","grain","veg"],45,"ארוחה משפחתית, כ-10 קציצות",[I("פילה סלמון",250,"g",2),I("תפוחי אדמה",3,"p",0),I("ביצים",1,"p",1),I("שמיר",0.25,"b",0),I("פירורי לחם",3,"T",3),I("גזר",2,"p",0),I("חמאה",1,"T",1),I("חלב 3%",50,"ml",1)],["מבשלים את תפוחי האדמה עד שמתרככים. שליש שומרים לקציצות ואת השאר מועכים עם חמאה וחלב חם.","מאדים מקלות גזר כ-10 דקות עד שהם רכים מאוד.","מסירים עור ואת כל העצמות מהסלמון, קוצצים דק ומערבבים עם הביצה, השמיר, פירורי הלחם ותפוח האדמה ששמרנו.","מעצבים קציצות קטנות ואופים ב-200 מעלות 15 דקות, הופכים באמצע."],"מעבירים אצבעות לאורך הפילה כדי למצוא עצמות קטנות לפני הקיצוץ."),
+"4-afternoon":M("דייסת סולת עם אגס","porridge","סולת חלבית וקרמית שממותקת רק באגס רך.",["grain","dairy","fruit"],10,"מנה אחת",[I("חלב 3%",200,"ml",1),I("סולת",2,"T",4),I("אגס",1,"p",0),I("קינמון",1,"pn",4)],["קולפים את האגס, חותכים לקוביות קטנות ומרככים 3 דקות עם מעט מים.","מביאים את החלב לרתיחה עדינה ומקציפים פנימה את הסולת לאט.","מערבבים 3–4 דקות עד שמסמיך, מוסיפים קינמון ומצננים.","מוסיפים את האגס מלמעלה."],"אין צורך בסוכר, האגס ממתיק."),
+"4-dinner":M("שקשוקה עדינה עם לחם","eggs","רוטב עגבניות ופלפל מתוק עם ביצים מבושלות היטב ולחם לטבילה.",["protein","veg","grain"],30,"ארוחה משפחתית",[I("ביצים",3,"p",1),I("עגבניות בשלות",4,"p",0),I("פלפל אדום",1,"p",0),I("בצל",0.5,"p",0),I("שמן זית",1,"T",4),I("פפריקה מתוקה",0.5,"t",4),I("לחם מלא",2,"sl",3)],["מטגנים בצל ופלפל קצוצים בשמן כ-8 דקות עד שמתרככים.","מוסיפים עגבניות מגוררות ופפריקה ומבשלים 10 דקות.","יוצרים גומות, שוברים לתוכן את הביצים, מכסים ומבשלים עד שהחלבון והחלמון מתייצבים לגמרי, כ-8 דקות.","לנוגה: קוצצים את הביצה לתוך הרוטב ומגישים עם אצבעות לחם לטבילה."],"בלי חריף, ומוודאים שהחלמון שלה מבושל לגמרי."),
+"5-wake":M("בננה ופריכיות אורז","fruit","נשנוש קטן לפתיחת הבוקר.",["fruit","grain"],2,"מנה אחת",[I("בננה",0.5,"p",0),I("פריכיות אורז",2,"p",3)],["חותכים חצי בננה לרבעים לאורך.","מגישים עם פריכיות אורז שבורות לחתיכות."],"פריכיות אורז נמסות בפה ומתאימות לגיל הזה."),
+"5-breakfast":M("חביתת ירק רכה עם לחם וגבינה לבנה","eggs","חביתה עם קישוא ופטרוזיליה, אצבעות לחם וגבינה לבנה.",["protein","veg","grain","dairy"],15,"מנה לנוגה ולמבוגר",[I("ביצים",2,"p",1),I("קישוא",0.5,"p",0),I("פטרוזיליה",0.25,"b",0),I("שמן זית",1,"t",4),I("לחם מלא",1,"sl",3),I("גבינה לבנה 5%",2,"T",1)],["מגררים את הקישוא וסוחטים, קוצצים מעט פטרוזיליה.","טורפים עם הביצים ומטגנים במחבת משומנת על אש בינונית-נמוכה עד שהחביתה מבושלת לגמרי משני הצדדים.","חותכים לרצועות ומגישים עם לחם מרוח בגבינה לבנה."],"חביתה דקה ומבושלת היטב קלה ללעיסה."),
+"5-prelunch":M("תפוח אפוי בקינמון","fruit","תפוח רך ומתוק מהתנור עם כף יוגורט.",["fruit","dairy"],25,"2 תפוחים, לשתי מנות",[I("תפוחים",2,"p",0),I("קינמון",1,"pn",4),I("יוגורט טבעי 3%",2,"T",1)],["מחממים תנור ל-180 מעלות.","חוצים את התפוחים, מוציאים ליבה ומפזרים קינמון.","אופים כ-20 דקות עד שהם רכים מאוד.","מגרדים את הבשר בכפית ומגישים פושר עם יוגורט."],"תפוח חי וקשה מסוכן לבליעה בגיל הזה; אפוי הוא רך ובטוח."),
+"5-lunch":M("מרק עוף עם ירקות ופתיתים","soup","מרק של שישי: ירקות רכים, עוף מפורק ופתיתים.",["protein","veg","grain"],90,"סיר גדול, מספיק גם לשבת",[I("שוקיים או ירכי עוף",600,"g",2),I("גזר",3,"p",0),I("שורש סלרי",1,"p",0),I("קישוא",1,"p",0),I("תפוחי אדמה",1,"p",0),I("שמיר",0.25,"b",0),I("פתיתים",0.5,"c",3)],["מכסים את העוף בכ-2.5 ליטר מים, מביאים לרתיחה ומסירים קצף.","מוסיפים את הירקות בחתיכות גדולות ומבשלים מכוסה כשעה.","מבשלים את הפתיתים בנפרד.","מפרקים את העוף מהעצמות.","לנוגה: ירקות רכים, עוף ופתיתים עם מעט מרק מצונן, או מסוננים כאוכל אצבעות."],"ממליחים רק את הצלחות של המבוגרים."),
+"5-afternoon":M("גבינה לבנה עם טחינה, תותים וטוסט","bowl","גבינה לבנה עם טחינה, תותים ואצבעות טוסט לטבילה.",["dairy","protein","fruit","grain"],5,"מנה אחת",[I("גבינה לבנה 5%",100,"g",1),I("טחינה גולמית",1,"t",4),I("תותים",4,"p",0),I("לחם מלא",1,"sl",3)],["מערבבים את הטחינה לתוך הגבינה.","חותכים תותים לרבעים.","קולים קלות את הלחם וחותכים לאצבעות לטבילה."],"טחינה גולמית מוסיפה ברזל וסידן."),
+"6-wake":M("קלמנטינה ופריכיות אורז","fruit","פתיחה קטנה ומרעננת לבוקר.",["fruit","grain"],2,"מנה אחת",[I("קלמנטינה",1,"p",0),I("פריכיות אורז",2,"p",3)],["מקלפים את הקלמנטינה, מוציאים גרעינים וחוצים כל פלח.","מגישים עם פריכיות אורז שבורות."],""),
+"6-breakfast":M("ארוחת בוקר ישראלית קטנה","eggs","ביצה קשה מעוכה, חלה עם לבנה ומלפפון קלוף.",["protein","dairy","grain","veg"],15,"מנה אחת",[I("ביצים",1,"p",1),I("חלה",1,"sl",3),I("לבנה",2,"T",1),I("מלפפון",0.5,"p",0),I("שמן זית",1,"t",4)],["מבשלים את הביצה 10 דקות, מקררים, קולפים ומועכים עם מעט שמן זית.","מורחים לבנה על החלה וחותכים לאצבעות.","קולפים את המלפפון וחותכים למקלות."],"חלמון מבושל לגמרי הוא חובה בגיל הזה."),
+"6-prelunch":M("יוגורט עם תפוח מגורר","bowl","יוגורט חלק עם תפוח מגורר וקינמון.",["dairy","fruit"],5,"מנה אחת",[I("יוגורט טבעי 3%",100,"g",1),I("תפוחים",0.5,"p",0),I("קינמון",1,"pn",4)],["מגררים חצי תפוח קלוף בפומפייה דקה.","מערבבים לתוך היוגורט עם קורט קינמון."],""),
+"6-lunch":M("שניצלונים בתנור, בטטה וטחינה","patties","אצבעות עוף בציפוי שומשום עם בטטה וברוקולי צלויים.",["protein","veg","grain"],40,"ארוחה משפחתית",[I("חזה עוף",300,"g",2),I("ביצים",1,"p",1),I("פירורי לחם",0.5,"c",3),I("שומשום",1,"T",4),I("בטטה",2,"p",0),I("ברוקולי",1,"p",0),I("שמן זית",2,"T",4),I("טחינה גולמית",2,"T",4),I("לימון",0.5,"p",0)],["מחממים תנור ל-200 מעלות. צולים פלחי בטטה ופרחי ברוקולי עם שמן כ-25 דקות.","חותכים את העוף לאצבעות, טובלים בביצה טרופה ואז בפירורים מעורבבים בשומשום.","אופים על תבנית משומנת 15–18 דקות והופכים באמצע.","מדללים את הטחינה עם לימון ומים לרוטב טבילה נוזלי."],"לנוגה פורסים את האצבעות דק לרוחב הסיבים כדי שיהיה קל ללעוס."),
+"6-afternoon":M("סלט ישראלי קצוץ דק עם קוטג' וחלה","salad","עגבנייה, מלפפון ופלפל קצוצים זעיר, קוטג' וחלה.",["veg","dairy","grain"],10,"מנה אחת",[I("עגבנייה",1,"p",0),I("מלפפון",1,"p",0),I("פלפל אדום",0.25,"p",0),I("לימון",0.25,"p",0),I("שמן זית",1,"t",4),I("קוטג' 5%",2,"T",1),I("חלה",1,"sl",3)],["קוצצים עגבנייה, מלפפון קלוף ופלפל לקוביות זעירות (3–5 מ\"מ).","מתבלים בשמן ובמעט לימון, בלי מלח.","מגישים עם קוטג' ואצבעות חלה."],"אם פלפל חי קשה לה, מגררים אותו או משמיטים."),
+"6-dinner":M("קוסקוס עם ירקות וגרגירי חומוס","stew","קוסקוס רך עם ירקות מבושלים וגרגירי חומוס מעוכים קלות.",["grain","veg","protein"],35,"ארוחה משפחתית",[I("קוסקוס",1,"c",3),I("גרגירי חומוס מבושלים",1,"c",4),I("גזר",1,"p",0),I("קישוא",1,"p",0),I("דלעת",200,"g",0),I("בצל",0.5,"p",0),I("שמן זית",1,"T",4),I("כורכום",0.25,"t",4)],["מטגנים בצל קצוץ בשמן, מוסיפים גזר, קישוא ודלעת בקוביות וכורכום.","מכסים במים ומבשלים 25 דקות עד שהירקות רכים מאוד; מוסיפים את גרגירי החומוס ל-5 הדקות האחרונות.","מכינים קוסקוס לפי ההוראות עם מים רותחים.","לנוגה: מועכים קלות את גרגירי החומוס ומגישים עם הירקות, הקוסקוס ומעט מרק."],"גרגירי חומוס שלמים עלולים להיתקע, לכן מועכים אותם.")
+};
 
 /* State */
-const KEY="nogaeat.v1";
-let S={weeks:{},settings:{afternoon:"16:15",dinner:"18:15",allergies:"",likes:"",dislikes:"",notes:"Eats breakfast and lunch at kindergarten. Has a few teeth, likes finger food."},extras:{}};
-try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.weeks)S=Object.assign(S,x)}catch(e){}
+const KEY="nogaeat.v2";
+let S={weeks:{},settings:{times:Object.fromEntries(SLOTKEYS.map(k=>[k,SLOTS[k][1]])),sched:JSON.parse(JSON.stringify(DEFAULT_SCHED)),allergies:"",likes:"",dislikes:"",notes:"אוכלת ארוחת בוקר וצהריים בגן בימים א'–ה'. יש לה כמה שיניים ואוהבת אוכל אצבעות."},pantry:"",extras:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.weeks){S=Object.assign(S,x);S.settings.times=Object.assign({},Object.fromEntries(SLOTKEYS.map(k=>[k,SLOTS[k][1]])),S.settings.times||{});S.settings.sched=S.settings.sched||JSON.parse(JSON.stringify(DEFAULT_SCHED))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let today=new Date(), wkStart=sunday(today);
+const today=new Date();let wkStart=sunday(today);
 if(today.getDay()>=5)wkStart=addDays(wkStart,7);
-let view="week", busy=false, sample=null, open=null;
+let view="week", busy=false, sample=null, open=null, selMode=false, sel=new Set(), confirmNew=false;
+const schedFor=d=>SLOTKEYS.filter(k=>(S.settings.sched[d]||[]).includes(k));
+const W=()=>S.weeks[ymd(wkStart)];
 
+function mkMeal(m,day,slot){
+  const serve=S.settings.times[slot]||SLOTS[slot][1], prep=Number(m.prepMins)||15;
+  return {id:day+"-"+slot,day,slot,name:String(m.name||"ארוחה"),kind:KINDS[m.kind]?m.kind:"grain",desc:String(m.desc||""),groups:(m.groups||[]).filter(g=>GROUPS[g]),prepMins:prep,leftoverOf:m.leftoverOf||null,recipe:m.recipe||null,serve,cook:toTime(toMin(serve)-prep),log:null};
+}
 function starterWeek(ws){
   const meals=[];
-  STARTER_ORDER.forEach(([a,d],day)=>[a,d].forEach(i=>meals.push(mkMeal(JSON.parse(JSON.stringify(STARTER[i])),day))));
+  for(let d=0;d<7;d++)schedFor(d).forEach(s=>{const src=STARTER[d+"-"+s]||Object.entries(STARTER).find(([k])=>k.endsWith("-"+s))?.[1];if(src)meals.push(mkMeal(JSON.parse(JSON.stringify(src)),d,s))});
   return {start:ymd(ws),meals,checked:{},source:"starter"};
 }
-function mkMeal(m,day){
-  const slot=m.slot==="dinner"?"d":m.slot==="afternoon"?"a":m.slot;
-  const serve=slot==="a"?S.settings.afternoon:S.settings.dinner;
-  return {id:day+slot,day,slot,name:m.name,he:m.he||"",kind:KINDS[m.kind]?m.kind:"grain",desc:m.desc||"",groups:(m.groups||[]).filter(g=>GROUPS[g]),prepMins:Number(m.prepMins)||20,leftoverOf:m.leftoverOf||null,recipe:m.recipe||null,serve,cook:toTime(toMin(serve)-(Number(m.prepMins)||20)),log:null};
-}
-const W=()=>S.weeks[ymd(wkStart)];
 if(!Object.keys(S.weeks).length){S.weeks[ymd(wkStart)]=starterWeek(wkStart);save()}
 
 /* AI prompts */
 function context(){
   const st=S.settings, liked=[], refused=[];
   Object.values(S.weeks).forEach(w=>w.meals.forEach(m=>{if(m.log?.ate==="all")liked.push(m.name);if(m.log?.ate==="refused")refused.push(m.name)}));
-  return `Child: Noga, a girl aged about 16 months, in Israel. She eats breakfast and lunch at kindergarten (גן), then at home an afternoon meal ("ארוחת ארבע", around ${st.afternoon}) and dinner (around ${st.dinner}), about two hours apart, so the afternoon meal is lighter (dairy/fruit/bread/porridge style) and dinner is the fuller hot meal.
+  const times=SLOTKEYS.map(k=>`${k} (${SLOTS[k][0]}) ~${st.times[k]}`).join(", ");
+  return `Child: Noga, a girl aged about 16 months, living in Israel.
+Meal slots and usual times: ${times}. On kindergarten days (Sun–Thu) she has breakfast and lunch at kindergarten (גן), so at home only the slots listed for those days. "wake" is a small snack right after waking; "prelunch" is a small mid-morning snack; "afternoon" (ארוחת ארבע) is lighter than dinner (dairy/fruit/bread/porridge style); lunch and dinner are the full hot meals.
 Parent notes: ${st.notes||"none"}
 Allergies / foods to avoid completely: ${st.allergies||"none known"}
 Foods she likes: ${[st.likes,...new Set(liked)].filter(Boolean).join(", ")||"no data yet"}
 Foods she dislikes or refused: ${[st.dislikes,...new Set(refused)].filter(Boolean).join(", ")||"no data yet"}
-Rules for every dish: Israeli home cooking and ingredients from an Israeli supermarket (Shufersal etc.), seasonal for ${today.toLocaleDateString("en-GB",{month:"long"})} in Israel. Toddler-safe: no added salt or sugar, no honey-heavy sweets, no whole nuts (nut butters and raw tahini are fine), quarter grapes and cherry tomatoes, soft-cook or grate hard raw vegetables and apple, eggs fully cooked, fish boneless and low-mercury (salmon, tilapia/אמנון, denis, cod; no swordfish or shark), mild spices only. Soft textures she can pick up or eat with a spoon. Family-friendly so parents can eat the same dinner.`;
+Ingredients already at home (build meals around these where it makes sense, to use them up): ${S.pantry.trim()||"none listed"}
+Rules for every dish: Israeli home cooking with ingredients from an Israeli supermarket, seasonal for ${today.toLocaleDateString("en-GB",{month:"long"})} in Israel. Toddler-safe: no added salt or sugar, no whole nuts (nut butters and raw tahini are fine), quarter grapes and cherry tomatoes, soft-cook or grate hard raw vegetables and apple, eggs fully cooked, fish boneless and low-mercury (salmon, tilapia/אמנון, denis, cod; no swordfish or shark), mild spices only. Soft textures she can pick up or eat with a spoon. Family-friendly so parents can eat the same lunch/dinner. Friday lunch and Saturday meals can be Shabbat-style.
+LANGUAGE: write every text value (names, descriptions, ingredients, units, steps, tips) in natural Israeli Hebrew. Keep JSON keys and the "kind", "groups", "slot" codes in English exactly as specified.`;
 }
+const MEAL_SHAPE=`{"day":0,"slot":"afternoon","name":"שם המנה","kind":"pie|salad|soup|patties|porridge|pancakes|eggs|grain|sandwich|bowl|stew|fish|fruit","desc":"משפט קצר","groups":["protein","veg","fruit","grain","dairy"],"prepMins":20,"leftoverOf":null}`;
+const RECIPE_SHAPE=`{"servings":"למשל: ארוחה משפחתית, 4 מנות","ingredients":[{"item":"שם מרכיב פשוט","qty":2,"unit":"one of: ${Object.values(UNITS).join(" | ")}","aisle":"one of: ${AISLES.join(" | ")}"}],"steps":["..."],"tips":"משפט או שניים: בטיחות, מרקם או תזונה"}`;
 function pPlan(){
-  const recent=Object.values(S.weeks).filter(w=>w.start!==ymd(wkStart)).flatMap(w=>w.meals.map(m=>m.name)).slice(-28);
+  const recent=Object.values(S.weeks).filter(w=>w.start!==ymd(wkStart)).flatMap(w=>w.meals.map(m=>m.name)).slice(-40);
+  const plan=DAYS.map((_,d)=>`day ${d}: ${schedFor(d).join(", ")||"none"}`).join("\n");
+  const n=DAYS.reduce((a,_,d)=>a+schedFor(d).length,0);
   return `${context()}
-Plan a full week (Sunday to Saturday) = 14 meals: for each day one "afternoon" meal and one "dinner".
-Nutrition across the week: iron-rich protein most dinners (chicken, beef, fish at least twice, eggs, lentils/chickpeas/beans at least twice, tahini), vegetables every day, fruit most days, whole grains, 1–2 dairy portions a day. Pair plant iron with vitamin C.
-Diversity is the point: use many dish types across the week, e.g. pashtida/pie, salad, soup, patties/kofta, porridge, pancakes, egg dish, grain dish (majadra, ptitim, couscous, bulgur), stew, sandwich/pita, bowl. Friday dinner can be a Shabbat-style dish. You may reuse a dinner as the next day's afternoon meal once ("leftoverOf" = that dinner's exact name) to save cooking.
+Plan a full week (day 0 = Sunday … 6 = Saturday) with exactly these meal slots:
+${plan}
+That is ${n} meals.
+Nutrition across the week: iron-rich protein in most lunches and dinners (chicken, beef, fish at least twice, eggs, lentils/chickpeas/beans at least twice, tahini), vegetables every day, fruit most days, whole grains, 1–2 dairy portions a day. Pair plant iron with vitamin C.
+Diversity matters: use many dish types, e.g. pashtida/pie, salad, soup, patties/kofta, porridge, pancakes, egg dishes, grain dishes (majadra, ptitim, couscous, bulgur), stew, pita/sandwich, bowls, fruit snacks. Wake and prelunch snacks are small and quick. You may reuse a lunch or dinner as a later meal once or twice ("leftoverOf" = that dish's exact Hebrew name) to save cooking.
 Avoid repeating these recent dishes: ${recent.join("; ")||"none"}.
-Return ONLY JSON: {"meals":[{"day":0,"slot":"afternoon","name":"English dish name","he":"Hebrew dish name","kind":"one of pie|salad|soup|patties|porridge|pancakes|eggs|grain|sandwich|bowl|stew|fish","desc":"one short sentence","groups":["protein","veg","fruit","grain","dairy"],"prepMins":25,"leftoverOf":null}]} with day 0=Sunday … 6=Saturday, exactly 14 items. groups lists only the food groups the dish really covers.`;
+Return ONLY JSON: {"meals":[${MEAL_SHAPE}]} with exactly one item per slot listed above. groups lists only the food groups the dish really covers.`;
 }
 function pRecipes(list){
   return `${context()}
 Write toddler-friendly recipes for these dishes:
-${list.map(m=>`- "${m.name}" (${m.he}) — ${SLOTLBL[m.slot]} — ${m.desc}${m.leftoverOf?` — LEFTOVER of "${m.leftoverOf}": only list fresh side items and how to reheat/serve`:""}`).join("\n")}
-Afternoon meals are one toddler portion; dinners are family-size with Noga's portion noted. Keep steps short and practical (3–6 steps), include how to cut/serve for a 16-month-old.
-Return ONLY JSON: {"recipes":[{"name":"exact dish name from the list","servings":"e.g. Family dinner, 4 portions","ingredients":[{"item":"plain lowercase ingredient name","qty":2,"unit":"pcs|g|ml|cup|tbsp|tsp|slices|bunch|pinch","aisle":"Produce|Fridge & dairy|Meat & fish|Bread & grains|Pantry|Freezer"}],"steps":["..."],"tips":"one or two sentences: safety, texture or nutrition tip"}]}`;
+${list.map(m=>`- "${m.name}" — ${DAYS[m.day]}, ${SLOTS[m.slot][0]} — ${m.desc}${m.leftoverOf?` — LEFTOVER of "${m.leftoverOf}": only list fresh side items and how to reheat/serve`:""}`).join("\n")}
+Snacks and afternoon meals are one toddler portion; lunch and dinner are family-size with Noga's portion noted. Steps short and practical (2–6), including how to cut and serve for a 16-month-old.
+Return ONLY JSON: {"recipes":[{"name":"exact dish name from the list",${RECIPE_SHAPE.slice(1)}]}`;
 }
-function pSwap(m,wish){
-  const others=W().meals.filter(x=>x.id!==m.id).map(x=>`${DAYS[x.day]} ${SLOTLBL[x.slot]}: ${x.name}`).join("; ");
+function pReplace(meals,wish,own){
+  const keep=W().meals.filter(x=>!meals.some(m=>m.day+"-"+m.slot===x.id)).map(x=>`${DAYS[x.day]} ${SLOTS[x.slot][0]}: ${x.name}`).join("; ");
+  const want=meals.map(m=>`day ${m.day} (${DAYS[m.day]}), slot "${m.slot}"${m.name?` — currently "${m.name}"`:" — empty"}`).join("\n");
   return `${context()}
-Replace this ${SLOTLBL[m.slot].toLowerCase()} meal on ${DAYS[m.day]}: "${m.name}". ${wish?`Parent's wish for the replacement: ${wish}.`:"Suggest something different."}
-The rest of the week: ${others}. Don't duplicate those, and keep the week's food groups balanced (this meal covered: ${m.groups.join(", ")}).
-Return ONLY JSON: {"name":"","he":"","kind":"pie|salad|soup|patties|porridge|pancakes|eggs|grain|sandwich|bowl|stew|fish","desc":"","groups":[],"prepMins":20,"recipe":{"servings":"","ingredients":[{"item":"","qty":1,"unit":"","aisle":"Produce|Fridge & dairy|Meat & fish|Bread & grains|Pantry|Freezer"}],"steps":[],"tips":""}}`;
+${own?`The parent wants this exact dish: "${own}". Keep that dish (you may polish the Hebrew name) and write it up for the slot below.`:`Suggest ${meals.length>1?"new dishes":"a new dish"} for:`}
+${want}
+${wish?`Parent's wish: ${wish}.`:""}
+Rest of the week (don't duplicate, and keep the week balanced): ${keep||"nothing yet"}.
+Return ONLY JSON: {"meals":[${MEAL_SHAPE.slice(0,-1)},"recipe":${RECIPE_SHAPE}}]} with one item per slot listed, same day and slot codes.`;
 }
-const cleanRecipe=r=>r&&Array.isArray(r.ingredients)?{servings:String(r.servings||""),ingredients:r.ingredients.filter(i=>i&&i.item).map(i=>({item:String(i.item),qty:Number(i.qty)||0,unit:String(i.unit||""),aisle:AISLES.includes(i.aisle)?i.aisle:"Pantry"})),steps:(r.steps||[]).map(String),tips:String(r.tips||"")}:null;
-
-function setStatus(t,err){const el=$("status");if(el){el.textContent=t||"";el.className="status"+(err?" err":"")}}
-const ERR={rate_limited:"Too many requests right now. Wait a few minutes and try again.",not_granted:"AI access isn't allowed here.",upstream_error:"Couldn't reach the AI. Check the connection and try again."};
+const cleanRecipe=r=>r&&Array.isArray(r.ingredients)?{servings:String(r.servings||""),ingredients:r.ingredients.filter(i=>i&&i.item).map(i=>({item:String(i.item),qty:Number(i.qty)||0,unit:String(i.unit||""),aisle:AISLES.includes(i.aisle)?i.aisle:"מזווה"})),steps:(r.steps||[]).map(String),tips:String(r.tips||"")}:null;
+const chunk=(a,n)=>a.reduce((o,x,i)=>(i%n?o[o.length-1].push(x):o.push([x]),o),[]);
+const ERR={rate_limited:"יותר מדי בקשות כרגע. נסו שוב בעוד כמה דקות.",not_granted:"אין גישה ל-Claude כאן.",upstream_error:"לא הצלחתי להתחבר ל-Claude. בדקו את החיבור ונסו שוב."};
+function setStatus(t,err,id){const el=$(id||"status");if(el){el.textContent=t||"";el.className="status"+(err?" err":"")}}
 
 async function planWeek(){
   if(!sample||busy)return;busy=true;render();
   try{
-    setStatus("Planning the week with Claude… (1/2)");
+    setStatus("Claude מתכנן את השבוע… (1/2)");
     const d=await sample.json(pPlan(),{task:"copy",cache:false});
-    const raw=(d&&d.meals||[]).filter(m=>m&&m.name&&m.day>=0&&m.day<=6);
-    if(raw.length<10)throw{code:"bad"};
-    const meals=raw.map(m=>mkMeal(m,Number(m.day))).sort((a,b)=>a.day-b.day||a.slot.localeCompare(b.slot));
-    const seen={};const uniq=meals.filter(m=>seen[m.id]?false:(seen[m.id]=1));
-    const w={start:ymd(wkStart),meals:uniq,checked:{},source:"claude"};
+    const seen={},meals=[];
+    (d&&d.meals||[]).forEach(m=>{const day=Number(m.day),slot=m.slot;if(!(day>=0&&day<=6)||!SLOTS[slot]||!m.name||seen[day+slot])return;seen[day+slot]=1;meals.push(mkMeal(m,day,slot))});
+    if(meals.length<6)throw{code:"bad"};
+    meals.sort((a,b)=>a.day-b.day||SLOTKEYS.indexOf(a.slot)-SLOTKEYS.indexOf(b.slot));
+    const w={start:ymd(wkStart),meals,checked:{},source:"claude"};
     S.weeks[w.start]=w;save();render();
-    setStatus("Writing the recipes… (2/2)");
-    const groups=[[],[],[],[]];uniq.forEach((m,i)=>groups[i%4].push(m));
-    await Promise.all(groups.map(g=>fetchRecipes(w,g)));
-    const missing=uniq.filter(m=>!m.recipe).length;
+    setStatus("כותב את המתכונים… (2/2)");
+    await Promise.all(chunk(meals,4).map(g=>fetchRecipes(g)));
+    const missing=meals.filter(m=>!m.recipe).length;
     save();busy=false;render();
-    setStatus(missing?`${missing} recipes didn't arrive. Open a meal and tap "Get recipe".`:"New week ready. Tap any meal to see its recipe or swap it.",!!missing);
-  }catch(e){busy=false;render();setStatus(ERR[e&&e.code]||"The plan didn't come back right. Try again.",true)}
+    setStatus(missing?`${missing} מתכונים לא הגיעו. פתחו את הארוחה ולחצו "קבלת מתכון".`:"השבוע מוכן. לחצו על ארוחה למתכון או להחלפה.",!!missing);
+  }catch(e){busy=false;render();setStatus(ERR[e&&e.code]||"התכנון לא חזר כמו שצריך. נסו שוב.",true)}
 }
-async function fetchRecipes(w,list){
+async function fetchRecipes(list){
   if(!list.length)return;
-  try{const d=await sample.json(pRecipes(list),{task:"copy",cache:false});
-    (d&&d.recipes||[]).forEach(r=>{const m=list.find(x=>x.name.trim().toLowerCase()===String(r.name||"").trim().toLowerCase())||list[(d.recipes||[]).indexOf(r)];if(m&&!m.recipe)m.recipe=cleanRecipe(r)})
+  try{const d=await sample.json(pRecipes(list),{task:"copy",cache:false});const rs=d&&d.recipes||[];
+    rs.forEach((r,i)=>{const m=list.find(x=>x.name.trim()===String(r.name||"").trim())||list[i];if(m&&!m.recipe)m.recipe=cleanRecipe(r)})
   }catch(e){}
 }
-async function swapMeal(m,wish){
-  if(busy)return;busy=true;setSheetStatus("Finding a new dish…");
+/* Replace one or more meals (or fill empty slots). targets: [{day,slot,name?}] */
+async function replaceMeals(targets,wish,own,statusId){
+  if(busy)return false;busy=true;setStatus(own?"Claude כותב את המתכון…":"מחפש מנות חדשות…",false,statusId);
+  const w=W();
+  const put=(day,slot,nm)=>{const old=w.meals.find(x=>x.id===nm.id);if(old){nm.serve=old.serve;nm.cook=toTime(toMin(nm.serve)-nm.prepMins)}const i=w.meals.findIndex(x=>x.id===nm.id);if(i>=0)w.meals[i]=nm;else{w.meals.push(nm);w.meals.sort((a,b)=>a.day-b.day||SLOTKEYS.indexOf(a.slot)-SLOTKEYS.indexOf(b.slot))}};
   try{
-    let n;
-    if(sample){n=await sample.json(pSwap(m,wish),{task:"copy",cache:false});if(!n||!n.name)throw{code:"bad"};n.recipe=cleanRecipe(n.recipe)}
-    else{const used=new Set(W().meals.map(x=>x.name));const pool=STARTER.filter(x=>x.slot===m.slot&&!x.leftoverOf&&!used.has(x.name));if(!pool.length)throw{code:"pool"};n=JSON.parse(JSON.stringify(pool[Math.floor(Math.random()*pool.length)]))}
-    const nm=mkMeal(Object.assign(n,{slot:m.slot}),m.day);nm.serve=m.serve;nm.cook=toTime(toMin(m.serve)-nm.prepMins);
-    const w=W();w.meals[w.meals.indexOf(m)]=nm;save();busy=false;open=nm.id;render();showMeal();
-  }catch(e){busy=false;setSheetStatus(e&&e.code==="pool"?"No other starter dishes left to swap in. Connect the AI for fresh ideas.":(ERR[e&&e.code]||"That didn't work. Try again."),true)}
+    if(sample){
+      for(const g of chunk(targets,4)){
+        const d=await sample.json(pReplace(g,wish,own),{task:"copy",cache:false});
+        const got=(d&&d.meals||[]);
+        g.forEach((t,i)=>{const n=got.find(x=>Number(x.day)===t.day&&x.slot===t.slot)||got[i];if(!n||!n.name)return;n.recipe=cleanRecipe(n.recipe);put(t.day,t.slot,mkMeal(n,t.day,t.slot))});
+      }
+    }else if(own){targets.forEach(t=>put(t.day,t.slot,mkMeal({name:own,kind:"grain",prepMins:20},t.day,t.slot)))}
+    else{
+      const used=new Set(w.meals.map(x=>x.name));
+      targets.forEach(t=>{const pool=Object.entries(STARTER).filter(([k,v])=>k.endsWith("-"+t.slot)&&!v.leftoverOf&&!used.has(v.name));if(!pool.length)return;const v=pool[Math.floor(Math.random()*pool.length)][1];used.add(v.name);put(t.day,t.slot,mkMeal(JSON.parse(JSON.stringify(v)),t.day,t.slot))});
+    }
+    if(w.source==="starter")w.source="mixed";save();busy=false;render();return true;
+  }catch(e){busy=false;render();setStatus(ERR[e&&e.code]||"זה לא הצליח. נסו שוב.",true,statusId);return false}
 }
-async function getRecipe(m){
-  if(!sample||busy)return;busy=true;setSheetStatus("Writing the recipe…");
-  await fetchRecipes(W(),[m]);busy=false;save();showMeal();
-  if(!m.recipe)setSheetStatus("The recipe didn't arrive. Try again.",true);
-}
-function setSheetStatus(t,err){const el=$("sst");if(el){el.textContent=t;el.className="status"+(err?" err":"")}}
 
 /* Rendering */
 function render(){
   $("wk").textContent=fmt(wkStart)+" – "+fmt(addDays(wkStart,6));
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===view));
-  const v=$("view");
-  v.innerHTML=view==="week"?vWeek():view==="shop"?vShop():view==="log"?vLog():vSet();
+  $("view").innerHTML=view==="week"?vWeek():view==="shop"?vShop():view==="log"?vLog():vSet();
+  $("selbar").hidden=!(selMode&&view==="week");
+  $("selcount").textContent=sel.size?`${sel.size} נבחרו`:"בחרו ארוחות";
+  $("selgo").disabled=!sel.size||busy;
   bindView();
 }
-function counts(w){const c={};Object.keys(GROUPS).forEach(g=>c[g]=0);w.meals.forEach(m=>m.groups.forEach(g=>c[g]++));return c}
 function vWeek(){
   const w=W();
-  const aiBtn=`<button class="btn pri" id="plan" ${!sample||busy?"disabled":""}>${w?"New plan with Claude":"Plan this week with Claude"}</button>`;
-  if(!w)return `<div class="bar"><span class="status" id="status">${sample?"":"AI planning is off here, so the starter menu is the option."}</span></div>
-  <div class="empty"><h2>No menu for this week yet</h2><p class="status">Claude plans 14 meals with recipes and a grocery list in about a minute.</p><div class="bar" style="justify-content:center;margin-top:14px">${aiBtn}<button class="btn" id="starter">Use the starter menu</button></div></div>`;
-  const c=counts(w), tk=ymd(today);
-  const bal=Object.entries(GROUPS).map(([g,[l,col,t,sh]])=>`<div class="bal" title="${l}"><b>${sh}</b><span class="n">${c[g]}<small> of ${t}+</small></span><div class="track"><i style="width:${Math.min(100,c[g]/t*100)}%;background:${col}"></i></div></div>`).join("");
+  const aiBtn=`<button class="btn pri" id="plan" ${!sample||busy?"disabled":""}>${w?"תכנון שבוע חדש עם Claude":"תכנון השבוע עם Claude"}</button>`;
+  if(!w)return `<div class="bar"><span class="status" id="status">${sample?"":"תכנון עם Claude לא זמין כאן, אפשר להתחיל מתפריט הבסיס."}</span></div>
+  <div class="empty"><h2>אין עדיין תפריט לשבוע הזה</h2><p class="status">Claude מתכנן את כל הארוחות עם מתכונים ורשימת קניות תוך דקה-שתיים.</p><div class="bar" style="justify-content:center;margin-top:14px">${aiBtn}<button class="btn" id="starter">תפריט הבסיס</button></div></div>`;
+  const c={};Object.keys(GROUPS).forEach(g=>c[g]=0);w.meals.forEach(m=>m.groups.forEach(g=>c[g]++));
+  const n=w.meals.length, tk=ymd(today);
+  const bal=Object.entries(GROUPS).map(([g,[l,col,r,sh]])=>{const t=Math.max(1,Math.round(n*r));return `<div class="bal" title="${l}"><b>${sh}</b><span class="n">${c[g]}<small> מתוך ${t}+</small></span><div class="track"><i style="width:${Math.min(100,c[g]/t*100)}%;background:${col}"></i></div></div>`}).join("");
   const rows=DAYS.map((dn,d)=>{const date=addDays(wkStart,d);
-    const tiles=["a","d"].map(s=>{const m=w.meals.find(x=>x.day===d&&x.slot===s);
-      if(!m)return `<div class="tile" style="cursor:default"><span class="when">${SLOTLBL[s]}</span><span class="status">Nothing planned</span></div>`;
-      return `<button class="tile" data-m="${m.id}" style="--k:${KINDS[m.kind]}"><span class="when"><span>${SLOTLBL[s]} · ${esc(m.serve)}</span><span>cook ${esc(m.cook)}</span></span><span class="nm">${esc(m.name)}</span>${m.he?`<span class="he" dir="rtl">${esc(m.he)}</span>`:""}<span class="dots">${m.groups.map(g=>`<i style="background:${GROUPS[g][1]}" title="${GROUPS[g][0]}"></i>`).join("")}${m.log?`<span class="ate">${ATE[m.log.ate]||"Logged"}</span>`:!m.recipe&&!m.leftoverOf?`<span class="ate">no recipe yet</span>`:""}</span></button>`}).join("");
-    return `<div class="day${ymd(date)===tk?" today":""}"><div class="dname"><b>${dn}</b><span>${fmt(date)}</span></div>${tiles}</div>`}).join("");
-  return `<div class="bar">${aiBtn}<span class="status" id="status">${w.source==="starter"?"This is the starter menu. Plan a fresh week with Claude any time.":""}${!sample?" AI is off here; swaps use the starter dishes.":""}</span></div>
+    const slots=[...new Set([...schedFor(d),...w.meals.filter(m=>m.day===d).map(m=>m.slot)])].sort((a,b)=>SLOTKEYS.indexOf(a)-SLOTKEYS.indexOf(b));
+    const tiles=slots.map(s=>{const m=w.meals.find(x=>x.day===d&&x.slot===s), id=d+"-"+s;
+      if(!m)return `<button class="tile add${sel.has(id)?" sel":""}" data-m="${id}">+ ${SLOTS[s][0]}<span class="status">הוספת ארוחה</span></button>`;
+      return `<button class="tile${sel.has(id)?" sel":""}" data-m="${id}" style="--k:${KINDS[m.kind]}"><span class="when"><span>${SLOTS[s][0]} · ${esc(m.serve)}</span>${m.prepMins>5?`<span>הכנה ${esc(m.cook)}</span>`:""}</span><span class="nm">${esc(m.name)}</span><span class="dots">${m.groups.map(g=>`<i style="background:${GROUPS[g][1]}" title="${GROUPS[g][0]}"></i>`).join("")}${m.log?`<span class="ate">${ATE[m.log.ate]||"נרשם"}</span>`:!m.recipe?`<span class="ate">אין מתכון עדיין</span>`:""}</span></button>`}).join("");
+    return `<div class="day${ymd(date)===tk?" today":""}"><div class="dname"><b>${dn}</b><span>${fmt(date)}</span></div><div class="tiles">${tiles}</div></div>`}).join("");
+  return `<div class="bar">${aiBtn}<button class="btn" id="selmode" aria-pressed="${selMode}">${selMode?"סיום בחירה":"שינוי כמה ארוחות"}</button><span class="status" id="status">${w.source==="starter"?"זה תפריט הבסיס. אפשר לתכנן שבוע חדש עם Claude בכל רגע.":""}${!sample?" Claude לא מחובר כאן; החלפות לוקחות מנות מתפריט הבסיס.":""}</span></div>
   <div class="balance">${bal}</div><div class="days">${rows}</div>
   <p class="legend">${Object.values(GROUPS).map(([l,col])=>`<span><i style="background:${col}"></i>${l}</span>`).join("")}</p>`;
 }
+const norm=s=>String(s).replace(/[()'"״׳.,\d%]/g," ").replace(/\s+/g," ").trim();
+const pantryList=()=>S.pantry.split(/[\n,،;]+/).map(norm).filter(t=>t.length>1);
 function groceries(w){
-  const map={};
-  w.meals.filter(m=>m.recipe).forEach(m=>m.recipe.ingredients.forEach(i=>{const k=(i.item.toLowerCase().trim()+"|"+i.unit.toLowerCase());
+  const map={}, have=pantryList();
+  w.meals.filter(m=>m.recipe).forEach(m=>m.recipe.ingredients.forEach(i=>{const k=(i.item.trim()+"|"+i.unit);
     const e=map[k]||(map[k]={key:k,item:i.item,unit:i.unit,aisle:i.aisle,qty:0,for:[]});e.qty+=i.qty;if(!e.for.includes(m.name))e.for.push(m.name)}));
-  return Object.values(map);
+  return Object.values(map).map(e=>{const n=norm(e.item);e.have=have.some(t=>n.includes(t)||t.includes(n));return e});
 }
-const qtyTxt=(q,u)=>{const r=Math.round(q*100)/100;const f={0.25:"¼",0.5:"½",0.75:"¾"}[r%1]||"";const n=f?(Math.floor(r)||"")+f:String(r);return u==="pcs"?n:n+" "+u};
+const qtyTxt=(q,u)=>{const r=Math.round(q*100)/100;const f={0.25:"¼",0.5:"½",0.75:"¾"}[Math.round((r%1)*100)/100]||"";const n=f?(Math.floor(r)?Math.floor(r)+f:f):String(r);return u==="יח'"?n:n+" "+u};
 function vShop(){
-  const w=W();if(!w)return `<div class="empty"><h2>No menu this week</h2><p class="status">Plan the week first and the grocery list builds itself.</p></div>`;
+  const w=W();
+  const pantry=`<div class="panel"><h2>מה כבר יש בבית?</h2><p class="status" style="margin:0 0 6px">כתבו מצרכים שיש לכם, בשורות או מופרדים בפסיקים. Claude ישתמש בהם בתכנון הבא, והם יסומנו ברשימת הקניות.</p>
+  <textarea id="pantry" placeholder="למשל: אורז, עדשים, 6 ביצים, דלעת, גבינה צהובה, תרד קפוא">${esc(S.pantry)}</textarea>
+  <div class="bar" style="margin:10px 0 0"><button class="btn" id="savep">שמירה</button>${sample?`<button class="btn pri" id="planp" ${busy?"disabled":""}>תכנון שבוע לפי מה שיש</button>`:""}<span class="status" id="status"></span></div></div>`;
+  if(!w)return pantry+`<div class="empty"><h2>אין תפריט לשבוע הזה</h2><p class="status">תכננו את השבוע ורשימת הקניות תיבנה לבד.</p></div>`;
   const items=groceries(w), ex=(S.extras[w.start]||[]);
-  const left=items.filter(i=>!w.checked[i.key]).length+ex.filter(e=>!w.checked["x|"+e]).length;
-  const sec=AISLES.map(a=>{const its=items.filter(i=>i.aisle===a).sort((x,y)=>x.item.localeCompare(y.item));if(!its.length)return"";
-    return `<div class="aisle"><h3>${a}</h3>${its.map(i=>`<label class="gi${w.checked[i.key]?" done":""}"><input type="checkbox" data-k="${esc(i.key)}" ${w.checked[i.key]?"checked":""}><span class="t">${esc(i.item)}<small>${esc(i.for.join(", "))}</small></span><span class="q">${esc(qtyTxt(i.qty,i.unit))}</span></label>`).join("")}</div>`}).join("");
-  const exs=ex.length?`<div class="aisle"><h3>Extras</h3>${ex.map(e=>`<label class="gi${w.checked["x|"+e]?" done":""}"><input type="checkbox" data-k="${esc("x|"+e)}" ${w.checked["x|"+e]?"checked":""}><span class="t">${esc(e)}</span></label>`).join("")}</div>`:"";
-  return `<div class="bar"><b>${left} to buy</b><button class="btn" id="copy">Copy list</button><button class="btn" id="uncheck">Uncheck all</button><span class="status" id="status"></span></div>
-  <form id="addx" class="bar" style="flex-wrap:nowrap"><input type="text" id="xitem" placeholder="Add an extra item (milk, diapers…)"><button class="btn">Add</button></form>
-  ${sec}${exs}<p class="note">Quantities add up every recipe for the week; leftovers aren't counted twice. Check pantry items before buying.</p>`;
+  const buy=items.filter(i=>!i.have), have=items.filter(i=>i.have);
+  const left=buy.filter(i=>!w.checked[i.key]).length+ex.filter(e=>!w.checked["x|"+e]).length;
+  const row=i=>`<label class="gi${w.checked[i.key]?" done":""}"><input type="checkbox" data-k="${esc(i.key)}" ${w.checked[i.key]?"checked":""}><span class="t">${esc(i.item)}<small>${esc(i.for.join(", "))}</small></span><span class="q">${esc(qtyTxt(i.qty,i.unit))}</span></label>`;
+  const sec=AISLES.map(a=>{const its=buy.filter(i=>i.aisle===a).sort((x,y)=>x.item.localeCompare(y.item,"he"));return its.length?`<div class="aisle"><h3>${a}</h3>${its.map(row).join("")}</div>`:""}).join("");
+  const exs=ex.length?`<div class="aisle"><h3>תוספות</h3>${ex.map(e=>`<label class="gi${w.checked["x|"+e]?" done":""}"><input type="checkbox" data-k="${esc("x|"+e)}" ${w.checked["x|"+e]?"checked":""}><span class="t">${esc(e)}</span></label>`).join("")}</div>`:"";
+  const hv=have.length?`<details class="aisle"><summary><h3 style="display:inline">כבר יש בבית (${have.length})</h3></summary><p class="status">בדקו שהכמות מספיקה:</p>${have.map(row).join("")}</details>`:"";
+  return `${pantry}<div class="bar"><b>${left} לקנות</b><button class="btn" id="copy">העתקת הרשימה</button><button class="btn" id="uncheck">ניקוי סימונים</button></div>
+  <form id="addx" class="row" style="margin-bottom:8px"><input type="text" id="xitem" placeholder="הוספת פריט (חלב, חיתולים…)"><button class="btn">הוספה</button></form>
+  ${sec}${exs}${hv}<p class="note">הכמויות מסכמות את כל המתכונים של השבוע; שאריות לא נספרות פעמיים.</p>`;
 }
 function vLog(){
   const all=Object.values(S.weeks).sort((a,b)=>b.start.localeCompare(a.start));
   const logged=all.flatMap(w=>w.meals.filter(m=>m.log).map(m=>({w,m})));
   const fav={},ref={};logged.forEach(({m})=>{if(m.log.ate==="all")fav[m.name]=(fav[m.name]||0)+1;if(m.log.ate==="refused")ref[m.name]=(ref[m.name]||0)+1});
-  const list=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([n,c])=>esc(n)+(c>1?` ×${c}`:"")).join(", ")||"Nothing yet";
-  return `<div class="two"><div class="panel"><b>Loved it</b><p style="margin:4px 0 0">${list(fav)}</p></div><div class="panel"><b>Refused</b><p style="margin:4px 0 0">${list(ref)}</p></div></div>
-  <p class="status">Tap a meal in the week menu to log how she ate. Claude uses this diary when it plans the next weeks.</p>
-  ${logged.length?logged.map(({w,m})=>`<div class="lrow"><span class="sm">${DAYS[m.day].slice(0,3)} ${fmt(addDays(fromYmd(w.start),m.day))}<br>${SLOTLBL[m.slot]}</span><span><b>${esc(m.name)}</b> · ${ATE[m.log.ate]||""}${m.log.note?`<br><span class="sm">${esc(m.log.note)}</span>`:""}</span></div>`).join(""):`<div class="empty"><h2>The diary is empty</h2><p class="status">Logs show up here as you mark meals.</p></div>`}`;
+  const list=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([n,c])=>esc(n)+(c>1?` ×${c}`:"")).join(", ")||"עדיין אין";
+  return `<div class="two"><div class="panel"><b>אהבה</b><p style="margin:4px 0 0">${list(fav)}</p></div><div class="panel"><b>סירבה</b><p style="margin:4px 0 0">${list(ref)}</p></div></div>
+  <p class="status">לחצו על ארוחה בתפריט כדי לרשום איך אכלה. Claude משתמש ביומן כשהוא מתכנן את השבועות הבאים.</p>
+  ${logged.length?logged.map(({w,m})=>`<div class="lrow"><span class="sm">${DAYS[m.day]} ${fmt(addDays(fromYmd(w.start),m.day))}<br>${SLOTS[m.slot][0]}</span><span><b>${esc(m.name)}</b> · ${ATE[m.log.ate]||""}${m.log.note?`<br><span class="sm">${esc(m.log.note)}</span>`:""}</span></div>`).join(""):`<div class="empty"><h2>היומן ריק</h2><p class="status">הרישומים יופיעו כאן.</p></div>`}`;
 }
 function vSet(){
   const s=S.settings;
-  return `<form id="setf"><div class="panel"><div class="two"><label class="f">Afternoon meal<span>Default serving time</span><input type="time" id="sa" value="${esc(s.afternoon)}"></label><label class="f">Dinner<span>Default serving time</span><input type="time" id="sd" value="${esc(s.dinner)}"></label></div></div>
-  <div class="panel"><label class="f">Allergies or foods to avoid<span>Claude never uses these</span><input type="text" id="sal" value="${esc(s.allergies)}" placeholder="e.g. none known"></label>
-  <label class="f">Foods she loves<input type="text" id="sl" value="${esc(s.likes)}" placeholder="e.g. hummus, pasta, clementines"></label>
-  <label class="f">Foods she won't eat<input type="text" id="sdl" value="${esc(s.dislikes)}" placeholder="e.g. mushrooms"></label>
-  <label class="f">Notes for Claude<textarea id="sn">${esc(s.notes)}</textarea></label></div>
-  <div class="bar"><button class="btn pri">Save settings</button><span class="status" id="status"></span></div></form>
-  <p class="note">Everything is saved in this browser on this phone. Recipes are written by Claude for a toddler around 16 months; check anything new against your pediatrician's or Tipat Halav advice.</p>`;
+  return `<form id="setf"><div class="panel"><h2>ארוחות בכל יום</h2><p class="status" style="margin:0 0 8px">שעת ההגשה הרגילה של כל ארוחה, ואילו ארוחות מתכננים בכל יום.</p>
+  <div class="times">${SLOTKEYS.map(k=>`<label>${SLOTS[k][0]}<input type="time" id="t-${k}" value="${esc(s.times[k])}"></label>`).join("")}</div>
+  <div class="sched">${DAYS.map((d,i)=>`<div class="drow"><b>${d}</b><div class="ck">${SLOTKEYS.map(k=>`<label><input type="checkbox" data-d="${i}" data-s="${k}" ${(s.sched[i]||[]).includes(k)?"checked":""}><span>${SLOTS[k][0]}</span></label>`).join("")}</div></div>`).join("")}</div></div>
+  <div class="panel"><label class="f">אלרגיות או מאכלים להימנע מהם<span>Claude לא ישתמש בהם לעולם</span><input type="text" id="sal" value="${esc(s.allergies)}" placeholder="למשל: אין ידועות"></label>
+  <label class="f">מאכלים שהיא אוהבת<input type="text" id="sl" value="${esc(s.likes)}" placeholder="למשל: חומוס, פסטה, קלמנטינות"></label>
+  <label class="f">מאכלים שהיא לא אוכלת<input type="text" id="sdl" value="${esc(s.dislikes)}" placeholder="למשל: פטריות"></label>
+  <label class="f">הערות ל-Claude<textarea id="sn">${esc(s.notes)}</textarea></label></div>
+  <div class="bar"><button class="btn pri">שמירת הגדרות</button><span class="status" id="status"></span></div></form>
+  <p class="note">הכל נשמר בדפדפן במכשיר הזה. המתכונים נכתבים על ידי Claude לפעוטה בגיל 16 חודשים בערך; כל דבר חדש כדאי לבדוק מול רופאת הילדים או טיפת חלב.</p>`;
 }
 function bindView(){
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on("plan",()=>{const w=W();if(w&&w.source==="claude"&&!confirmNew)return askNew();planWeek()});
+  on("plan",()=>{const w=W();if(w&&w.source!=="starter"&&!confirmNew){confirmNew=true;setTimeout(()=>confirmNew=false,6000);return setStatus("זה יחליף את כל התפריט של השבוע. לחצו שוב כדי לאשר.")}confirmNew=false;planWeek()});
   on("starter",()=>{S.weeks[ymd(wkStart)]=starterWeek(wkStart);save();render()});
-  document.querySelectorAll(".tile[data-m]").forEach(b=>b.onclick=()=>{open=b.dataset.m;showMeal()});
+  on("selmode",()=>{selMode=!selMode;sel.clear();render()});
+  document.querySelectorAll(".tile[data-m]").forEach(b=>b.onclick=()=>{const id=b.dataset.m;if(selMode){sel.has(id)?sel.delete(id):sel.add(id);render()}else{open=id;showMeal()}});
   document.querySelectorAll(".gi input").forEach(c=>c.onchange=()=>{W().checked[c.dataset.k]=c.checked;save();render()});
   on("uncheck",()=>{W().checked={};save();render()});
-  on("copy",async()=>{const w=W();const txt=AISLES.map(a=>{const its=groceries(w).filter(i=>i.aisle===a&&!w.checked[i.key]);return its.length?a+"\n"+its.map(i=>"- "+i.item+" "+qtyTxt(i.qty,i.unit)).join("\n"):""}).filter(Boolean).join("\n\n")+((S.extras[w.start]||[]).length?"\n\nExtras\n"+S.extras[w.start].map(e=>"- "+e).join("\n"):"");
-    try{await navigator.clipboard.writeText(txt);setStatus("Copied. Paste it into WhatsApp or your notes.")}catch(e){setStatus("Copying isn't allowed here.",true)}});
+  on("savep",()=>{S.pantry=$("pantry").value;save();render();setStatus("נשמר. הפריטים סומנו ברשימת הקניות.")});
+  on("planp",()=>{S.pantry=$("pantry").value;save();view="week";planWeek()});
+  on("copy",async()=>{const w=W();const its=groceries(w).filter(i=>!i.have&&!w.checked[i.key]);const txt="קניות לנוגה\n\n"+AISLES.map(a=>{const x=its.filter(i=>i.aisle===a);return x.length?a+"\n"+x.map(i=>"- "+i.item+" "+qtyTxt(i.qty,i.unit)).join("\n"):""}).filter(Boolean).join("\n\n")+((S.extras[w.start]||[]).length?"\n\nתוספות\n"+S.extras[w.start].map(e=>"- "+e).join("\n"):"");
+    try{await navigator.clipboard.writeText(txt);setStatus("הועתק. אפשר להדביק בוואטסאפ או בפתקים.")}catch(e){setStatus("ההעתקה לא מתאפשרת כאן.",true)}});
   const ax=$("addx");if(ax)ax.onsubmit=e=>{e.preventDefault();const v=$("xitem").value.trim();if(!v)return;const k=W().start;(S.extras[k]=S.extras[k]||[]).push(v);save();render()};
-  const sf=$("setf");if(sf)sf.onsubmit=e=>{e.preventDefault();Object.assign(S.settings,{afternoon:$("sa").value||"16:15",dinner:$("sd").value||"18:15",allergies:$("sal").value.trim(),likes:$("sl").value.trim(),dislikes:$("sdl").value.trim(),notes:$("sn").value.trim()});save();setStatus("Saved. New times apply to meals you plan from now on.")};
+  const sf=$("setf");if(sf)sf.onsubmit=e=>{e.preventDefault();
+    SLOTKEYS.forEach(k=>S.settings.times[k]=$("t-"+k).value||SLOTS[k][1]);
+    const sc={};for(let d=0;d<7;d++)sc[d]=[];document.querySelectorAll(".sched input[type=checkbox]").forEach(c=>{if(c.checked)sc[c.dataset.d].push(c.dataset.s)});S.settings.sched=sc;
+    Object.assign(S.settings,{allergies:$("sal").value.trim(),likes:$("sl").value.trim(),dislikes:$("sdl").value.trim(),notes:$("sn").value.trim()});save();setStatus("נשמר. ארוחות חדשות יופיעו כמשבצות ריקות בתפריט ובתכנון הבא.")};
 }
-let confirmNew=false;
-function askNew(){setStatus("This replaces the current Claude plan for this week. Tap the button again to confirm.");confirmNew=true;setTimeout(()=>confirmNew=false,6000)}
+$("selx").onclick=()=>{selMode=false;sel.clear();render()};
+$("selgo").onclick=async()=>{if(!sel.size)return;const w=W();const t=[...sel].map(id=>{const[d,s]=id.split("-");const m=w.meals.find(x=>x.id===id);return {day:Number(d),slot:s,name:m?m.name:""}});
+  if(await replaceMeals(t,$("selwish").value.trim(),"","selst")){selMode=false;sel.clear();$("selwish").value="";render();setStatus(`הוחלפו ${t.length} ארוחות.`)}};
 
 function showMeal(){
-  const w=W();const m=w&&w.meals.find(x=>x.id===open);if(!m){closeSheet();return}
-  const r=m.recipe, lg=m.log||{};
-  $("card").innerHTML=`<button class="x" id="cx" aria-label="Close">×</button>
-  <p class="status" style="margin:0 0 4px">${DAYS[m.day]} · ${SLOTLBL[m.slot]}${m.prepMins?` · about ${m.prepMins} min`:""}</p>
-  <h2>${esc(m.name)}</h2>${m.he?`<p class="he" dir="rtl">${esc(m.he)}</p>`:""}<p style="margin:0">${esc(m.desc)}</p>
+  const w=W();if(!w||!open)return;const[dd,slot]=open.split("-"),day=Number(dd);const m=w.meals.find(x=>x.id===open);
+  const head=`<button class="x" id="cx" aria-label="סגירה">×</button><p class="status" style="margin:0 0 4px">${DAYS[day]} · ${SLOTS[slot][0]}${m&&m.prepMins?` · כ-${m.prepMins} דקות`:""}</p>`;
+  const change=`<div class="change"><h3>${m?"החלפת הארוחה":"הוספת ארוחה"}</h3>
+  <form id="swf" class="row"><input type="text" id="wish" placeholder="${sample?"אופציונלי: משהו עם ביצים, בלי בישול…":"תוחלף במנה מתפריט הבסיס"}"><button class="btn pri" ${busy?"disabled":""}>${m?"החלפה":"הצעה"}</button></form>
+  <h3 style="margin-top:14px">או מנה שלי</h3><form id="ownf" class="row"><input type="text" id="own" placeholder="למשל: פסטה ברוטב עגבניות ועדשים כתומות"><button class="btn" ${busy?"disabled":""}>שמירה</button></form>
+  <p class="status" style="margin:6px 0 0">${sample?"Claude יכתוב את המתכון למנה שלכם.":"בלי Claude המנה נשמרת בלי מתכון."}</p>
+  ${m?`<button class="btn" id="del" style="margin-top:10px">הסרת הארוחה מהיום הזה</button>`:""}<p class="status" id="sst"></p></div>`;
+  if(!m){$("card").innerHTML=head+`<h2>${SLOTS[slot][0]}</h2>`+change}
+  else{const r=m.recipe,lg=m.log||{};
+  $("card").innerHTML=head+`<h2>${esc(m.name)}</h2><p style="margin:6px 0 0">${esc(m.desc)}</p>
   <div class="chips">${m.groups.map(g=>`<span class="chip" style="background:${GROUPS[g][1]}">${GROUPS[g][0]}</span>`).join("")}</div>
-  <div class="two"><label class="f">Start cooking at<input type="time" id="mc" value="${esc(m.cook)}"></label><label class="f">Serve at<input type="time" id="ms" value="${esc(m.serve)}"></label></div>
-  ${m.leftoverOf?`<div class="tip">Leftover from <b>${esc(m.leftoverOf)}</b>. Cooked the day before.</div>`:""}
-  ${r?`<h3>Ingredients <span class="status">· ${esc(r.servings)}</span></h3><ul>${r.ingredients.map(i=>`<li>${esc(qtyTxt(i.qty,i.unit))} ${esc(i.item)}</li>`).join("")}</ul>
-  <h3>How to make it</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>${r.tips?`<div class="tip">${esc(r.tips)}</div>`:""}`
-  :`<div class="tip">No recipe yet. <button class="btn" id="getr" ${sample?"":"disabled"}>Get recipe</button></div>`}
-  <h3>How did she eat?</h3><div class="seg" id="ate">${Object.entries(ATE).map(([k,l])=>`<button type="button" data-a="${k}" aria-pressed="${lg.ate===k}">${l}</button>`).join("")}</div>
-  <label class="f" style="margin-top:10px">Note<input type="text" id="mn" value="${esc(lg.note||"")}" placeholder="e.g. ate the chicken, left the rice"></label>
-  <h3>Swap this meal</h3><form id="swf" class="bar" style="flex-wrap:nowrap"><input type="text" id="wish" placeholder="${sample?"Optional: something with eggs, no time to cook…":"Swaps in another starter dish"}"><button class="btn pri" ${busy?"disabled":""}>Swap</button></form>
-  <p class="status" id="sst"></p>`;
-  $("sheet").hidden=false;
-  $("cx").onclick=closeSheet;
+  <div class="two"><label class="f">מתחילים להכין ב-<input type="time" id="mc" value="${esc(m.cook)}"></label><label class="f">מגישים ב-<input type="time" id="ms" value="${esc(m.serve)}"></label></div>
+  ${m.leftoverOf?`<div class="tip">שאריות מ${esc(m.leftoverOf)}, שהוכנה קודם.</div>`:""}
+  ${r?`<h3>מצרכים <span class="status">· ${esc(r.servings)}</span></h3><ul>${r.ingredients.map(i=>`<li>${esc(qtyTxt(i.qty,i.unit))} ${esc(i.item)}</li>`).join("")}</ul>
+  <h3>אופן ההכנה</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>${r.tips?`<div class="tip">${esc(r.tips)}</div>`:""}`
+  :`<div class="tip">אין עדיין מתכון. <button class="btn" id="getr" ${sample&&!busy?"":"disabled"}>קבלת מתכון</button></div>`}
+  <h3>איך היא אכלה?</h3><div class="seg" id="ate">${Object.entries(ATE).map(([k,l])=>`<button type="button" data-a="${k}" aria-pressed="${lg.ate===k}">${l}</button>`).join("")}</div>
+  <label class="f" style="margin-top:10px">הערה<input type="text" id="mn" value="${esc(lg.note||"")}" placeholder="למשל: אכלה את העוף, השאירה את האורז"></label>`+change;
   $("mc").onchange=e=>{m.cook=e.target.value;save();render()};
   $("ms").onchange=e=>{m.serve=e.target.value;save();render()};
   document.querySelectorAll("#ate button").forEach(b=>b.onclick=()=>{const a=b.dataset.a;m.log=(m.log&&m.log.ate===a&&!m.log.note)?null:{ate:a,note:(m.log&&m.log.note)||""};save();render();showMeal()});
   $("mn").onchange=e=>{const v=e.target.value.trim();if(!m.log&&!v)return;m.log=Object.assign(m.log||{ate:""},{note:v});save();render()};
-  const g=$("getr");if(g)g.onclick=()=>getRecipe(m);
-  $("swf").onsubmit=e=>{e.preventDefault();swapMeal(m,$("wish").value.trim())};
+  const g=$("getr");if(g)g.onclick=async()=>{if(busy)return;busy=true;setStatus("Claude כותב את המתכון…",false,"sst");await fetchRecipes([m]);busy=false;save();render();showMeal();if(!m.recipe)setStatus("המתכון לא הגיע. נסו שוב.",true,"sst")};
+  $("del").onclick=()=>{w.meals.splice(w.meals.indexOf(m),1);save();render();showMeal()};
+  }
+  $("sheet").hidden=false;
+  $("cx").onclick=closeSheet;
+  const t=[{day,slot,name:m?m.name:""}];
+  $("swf").onsubmit=async e=>{e.preventDefault();if(await replaceMeals(t,$("wish").value.trim(),"","sst"))showMeal()};
+  $("ownf").onsubmit=async e=>{e.preventDefault();const v=$("own").value.trim();if(!v)return;if(await replaceMeals(t,"",v,"sst"))showMeal()};
 }
 function closeSheet(){$("sheet").hidden=true;open=null}
 $("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open)closeSheet()});
-$("prev").onclick=()=>{wkStart=addDays(wkStart,-7);render()};
-$("next").onclick=()=>{wkStart=addDays(wkStart,7);render()};
+$("prev").onclick=()=>{wkStart=addDays(wkStart,-7);sel.clear();render()};
+$("next").onclick=()=>{wkStart=addDays(wkStart,7);sel.clear();render()};
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 
 render();
