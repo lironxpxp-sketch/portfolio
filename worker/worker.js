@@ -21,6 +21,7 @@
  *   TRIP_EDIT_CODE     (Secret, optional)  code needed to change the trip schedule or post the daily card
  *   VAPID_PRIVATE      (Secret, optional)  key for trip notifications (JSON printed when it was made)
  *   Cron trigger       (optional)          every 5 minutes, so trip reminders go out on time
+ *   (Noga Eats family menu uses the same TRIP storage; nothing extra to set up.)
  */
 
 // Family trip page: the page encrypts its data with a key that lives only in the
@@ -206,6 +207,36 @@ async function tripPost(body, env, origin, ctx) {
     return reply(200, { ticket: out }, origin);
   }
   return reply(400, { code: "invalid_request", message: "Unknown request" }, origin);
+}
+
+// Noga Eats family menu: the page encrypts the menu with a key that lives only in the
+// family link, so this Worker stores data it can't read. The link's long random id is
+// the access key. At most 20 family menus can ever be created, to keep storage safe.
+const nogaHits = new Map();
+function nogaId(v) { const s = String(v || ""); return /^[A-Za-z0-9_-]{22,40}$/.test(s) ? s : ""; }
+async function nogaGet(id, env, origin) {
+  if (!env.TRIP) return reply(404, { code: "not_configured", message: "Storage isn't connected" }, origin);
+  if (!nogaId(id)) return reply(400, { code: "invalid_request", message: "Bad family id" }, origin);
+  const cur = await env.TRIP.get("noga:" + id, "json");
+  return new Response(JSON.stringify({ rev: cur?.rev || 0, enc: cur?.enc || "", savedAt: cur?.savedAt || "" }),
+    { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...cors(origin) } });
+}
+async function nogaSave(t, env, origin) {
+  if (!env.TRIP) return reply(404, { code: "not_configured", message: "Storage isn't connected" }, origin);
+  const id = nogaId(t && t.id);
+  if (!id || typeof t.enc !== "string" || !t.enc || t.enc.length > 900_000) return reply(400, { code: "invalid_request", message: "Missing menu data" }, origin);
+  const cur = (await env.TRIP.get("noga:" + id, "json")) || { rev: 0 };
+  if (!cur.rev) {
+    const ids = (await env.TRIP.get("noga-ids", "json")) || [];
+    if (!ids.includes(id)) {
+      if (ids.length >= 20) return reply(403, { code: "full", message: "No more family menus can be created" }, origin);
+      ids.push(id); await env.TRIP.put("noga-ids", JSON.stringify(ids));
+    }
+  }
+  if (Number(t.rev) !== Number(cur.rev || 0)) return reply(409, { code: "conflict", message: "Someone saved a newer version", rev: cur.rev }, origin);
+  const next = { rev: (cur.rev || 0) + 1, enc: t.enc, savedAt: new Date().toISOString() };
+  await env.TRIP.put("noga:" + id, JSON.stringify(next));
+  return reply(200, { rev: next.rev, savedAt: next.savedAt }, origin);
 }
 
 const ALLOWED_ORIGINS = [
@@ -426,6 +457,10 @@ export default {
       return reply(200, { images: !!(env.GEMINI_API_KEY || env.OPENAI_API_KEY), emailFinder: !!env.HUNTER_API_KEY,
         googleClientId: env.GOOGLE_CLIENT_ID || "", gmailSend: env.GMAIL_SEND === "on", models: ["claude", "openai", "gemini"].filter((m) => env[{ claude: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY", gemini: "GEMINI_API_KEY" }[m]]) }, origin);
     }
+    // Noga Eats family menu: read the shared (encrypted) menu
+    if (request.method === "GET" && new URL(request.url).searchParams.has("noga")) {
+      return nogaGet(new URL(request.url).searchParams.get("noga"), env, origin);
+    }
     // Family trip page: read the shared (encrypted) trip data and progress marks
     if (request.method === "GET" && new URL(request.url).searchParams.has("trip")) {
       const u = new URL(request.url);
@@ -471,11 +506,18 @@ export default {
     const isImage = raw.startsWith('{"image"');
     const isTrip = raw.startsWith('{"trip');
     const bigTrip = raw.startsWith('{"tripBlobPut"') || raw.startsWith('{"tripScan"');
-    if (raw.length > (isImage ? 9_000_000 : bigTrip ? 6_000_000 : isTrip ? 400_000 : MAX_BODY_BYTES)) {
+    const isNoga = raw.startsWith('{"nogaSave"');
+    if (raw.length > (isImage ? 9_000_000 : bigTrip ? 6_000_000 : isNoga ? 1_000_000 : isTrip ? 400_000 : MAX_BODY_BYTES)) {
       return reply(413, { code: "prompt_too_large", message: "Prompt is too long" }, origin);
     }
 
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (raw.startsWith('{"nogaSave"')) {
+      if (raw.length > 1_000_000) return reply(413, { code: "too_large", message: "Menu is too large" }, origin);
+      if (overLimit(ip, nogaHits, 300)) return reply(429, { code: "rate_limited", message: "Too many saves. Try again in a few minutes." }, origin);
+      let nb; try { nb = JSON.parse(raw); } catch { return reply(400, { code: "invalid_request", message: "Body must be JSON" }, origin); }
+      return nogaSave(nb.nogaSave, env, origin);
+    }
     if (isTrip) {
       if (overLimit(ip, tripHits, 300)) return reply(429, { code: "rate_limited", message: "Too many saves. Try again in a few minutes." }, origin);
       if (raw.startsWith('{"tripScan"') && overLimit(ip, scanHits, 20)) return reply(429, { code: "rate_limited", message: "Too many scans. Try again in a few minutes." }, origin);

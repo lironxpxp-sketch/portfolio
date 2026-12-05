@@ -113,12 +113,15 @@ textarea{min-height:80px;resize:vertical}
 .lrow{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .lrow .sm{color:var(--soft);font-size:14px}
 .note{font-size:13px;color:var(--soft);margin-top:24px}
+.sync{display:inline-block;font-size:13px;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;margin-inline-start:6px;white-space:nowrap}
+.famlink{direction:ltr;text-align:left;font-size:14px;background:var(--bg);border:1.5px dashed var(--line);border-radius:10px;padding:8px 10px;overflow-wrap:anywhere;margin:8px 0}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 
 <div dir="rtl" lang="he">
 <header class="gut"><div class="wrap">
   <div class="hrow">
-    <div><h1>נוגה אוכלת</h1><p class="sub">תפריט שבועי, מתכונים ורשימת קניות, אוכל ישראלי ביתי</p></div>
+    <div><h1>נוגה אוכלת</h1><p class="sub">תפריט שבועי, מתכונים ורשימת קניות, אוכל ישראלי ביתי <span id="sync" class="sync" hidden></span></p></div>
     <div class="weeknav"><button id="prev" aria-label="השבוע הקודם">→</button><span id="wk"></span><button id="next" aria-label="השבוע הבא">←</button></div>
   </div>
   <nav id="tabs"><button data-v="week">תפריט שבועי</button><button data-v="shop">קניות ומה שיש בבית</button><button data-v="log">יומן</button><button data-v="set">הגדרות</button></nav>
@@ -181,7 +184,7 @@ const STARTER={
 const KEY="nogaeat.v2";
 let S={weeks:{},settings:{times:Object.fromEntries(SLOTKEYS.map(k=>[k,SLOTS[k][1]])),sched:JSON.parse(JSON.stringify(DEFAULT_SCHED)),allergies:"",likes:"",dislikes:"",notes:"אוכלת ארוחת בוקר וצהריים בגן בימים א'–ה'. יש לה כמה שיניים ואוהבת אוכל אצבעות."},pantry:"",extras:{}};
 try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.weeks){S=Object.assign(S,x);S.settings.times=Object.assign({},Object.fromEntries(SLOTKEYS.map(k=>[k,SLOTS[k][1]])),S.settings.times||{});S.settings.sched=S.settings.sched||JSON.parse(JSON.stringify(DEFAULT_SCHED))}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof schedulePush==="function")schedulePush()};
 const today=new Date();let wkStart=sunday(today);
 if(today.getDay()>=5)wkStart=addDays(wkStart,7);
 let view="week", busy=false, sample=null, open=null, selMode=false, sel=new Set(), confirmNew=false;
@@ -307,6 +310,7 @@ function render(){
   $("selcount").textContent=sel.size?`${sel.size} נבחרו`:"בחרו ארוחות";
   $("selgo").disabled=!sel.size||busy;
   bindView();
+  if(typeof showSync==="function")showSync();
 }
 function vWeek(){
   const w=W();
@@ -363,7 +367,7 @@ function vLog(){
 }
 function vSet(){
   const s=S.settings;
-  return `<form id="setf"><div class="panel"><h2>ארוחות בכל יום</h2><p class="status" style="margin:0 0 8px">שעת ההגשה הרגילה של כל ארוחה, ואילו ארוחות מתכננים בכל יום.</p>
+  return `${vFamily()}<form id="setf"><div class="panel"><h2>ארוחות בכל יום</h2><p class="status" style="margin:0 0 8px">שעת ההגשה הרגילה של כל ארוחה, ואילו ארוחות מתכננים בכל יום.</p>
   <div class="times">${SLOTKEYS.map(k=>`<label>${SLOTS[k][0]}<input type="time" id="t-${k}" value="${esc(s.times[k])}"></label>`).join("")}</div>
   <div class="sched">${DAYS.map((d,i)=>`<div class="drow"><b>${d}</b><div class="ck">${SLOTKEYS.map(k=>`<label><input type="checkbox" data-d="${i}" data-s="${k}" ${(s.sched[i]||[]).includes(k)?"checked":""}><span>${SLOTS[k][0]}</span></label>`).join("")}</div></div>`).join("")}</div></div>
   <div class="panel"><label class="f">אלרגיות או מאכלים להימנע מהם<span>Claude לא ישתמש בהם לעולם</span><input type="text" id="sal" value="${esc(s.allergies)}" placeholder="למשל: אין ידועות"></label>
@@ -371,7 +375,7 @@ function vSet(){
   <label class="f">מאכלים שהיא לא אוכלת<input type="text" id="sdl" value="${esc(s.dislikes)}" placeholder="למשל: פטריות"></label>
   <label class="f">הערות ל-Claude<textarea id="sn">${esc(s.notes)}</textarea></label></div>
   <div class="bar"><button class="btn pri">שמירת הגדרות</button><span class="status" id="status"></span></div></form>
-  <p class="note">הכל נשמר בדפדפן במכשיר הזה. המתכונים נכתבים על ידי Claude לפעוטה בגיל 16 חודשים בערך; כל דבר חדש כדאי לבדוק מול רופאת הילדים או טיפת חלב.</p>`;
+  <p class="note">${fam?"התפריט נשמר מוצפן ומשותף לכל מי שיש לו את הקישור המשפחתי.":"הכל נשמר בדפדפן במכשיר הזה."} המתכונים נכתבים על ידי Claude לפעוטה בגיל 16 חודשים בערך; כל דבר חדש כדאי לבדוק מול רופאת הילדים או טיפת חלב.</p>`;
 }
 function bindView(){
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
@@ -386,6 +390,7 @@ function bindView(){
   on("copy",async()=>{const w=W();const its=groceries(w).filter(i=>!i.have&&!w.checked[i.key]);const txt="קניות לנוגה\n\n"+AISLES.map(a=>{const x=its.filter(i=>i.aisle===a);return x.length?a+"\n"+x.map(i=>"- "+i.item+" "+qtyTxt(i.qty,i.unit)).join("\n"):""}).filter(Boolean).join("\n\n")+((S.extras[w.start]||[]).length?"\n\nתוספות\n"+S.extras[w.start].map(e=>"- "+e).join("\n"):"");
     try{await navigator.clipboard.writeText(txt);setStatus("הועתק. אפשר להדביק בוואטסאפ או בפתקים.")}catch(e){setStatus("ההעתקה לא מתאפשרת כאן.",true)}});
   const ax=$("addx");if(ax)ax.onsubmit=e=>{e.preventDefault();const v=$("xitem").value.trim();if(!v)return;const k=W().start;(S.extras[k]=S.extras[k]||[]).push(v);save();render()};
+  bindFamily();
   const sf=$("setf");if(sf)sf.onsubmit=e=>{e.preventDefault();
     SLOTKEYS.forEach(k=>S.settings.times[k]=$("t-"+k).value||SLOTS[k][1]);
     const sc={};for(let d=0;d<7;d++)sc[d]=[];document.querySelectorAll(".sched input[type=checkbox]").forEach(c=>{if(c.checked)sc[c.dataset.d].push(c.dataset.s)});S.settings.sched=sc;
@@ -434,7 +439,142 @@ $("prev").onclick=()=>{wkStart=addDays(wkStart,-7);sel.clear();render()};
 $("next").onclick=()=>{wkStart=addDays(wkStart,7);sel.clear();render()};
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 
+
+/* ---------- Shared family menu (encrypted, synced through the site's Worker) ---------- */
+const API="https://liron-ai.lironxpxp.workers.dev";
+const CAN_SYNC=/(^|\.)lironsofer\.online$|\.pages\.dev$/.test(location.hostname);
+const FKEY="nogaeat.family",SKEY="nogaeat.syncbase";
+var fam=null, rev=0, base=null, pushT=null, pushing=false, again=false, lastSync=0, syncErr="";
+const b64u=buf=>{let x="";new Uint8Array(buf).forEach(c=>x+=String.fromCharCode(c));return btoa(x).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unb64u=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const famLink=()=>fam?location.origin+location.pathname+"#f="+fam.id+"."+fam.k:"";
+function parseFam(t){const m=String(t||"").match(/f=([A-Za-z0-9_-]{22,40})\.([A-Za-z0-9_-]{43})/);return m?{id:m[1],k:m[2]}:null}
+async function famKey(){if(!fam.key)fam.key=await crypto.subtle.importKey("raw",unb64u(fam.k),"AES-GCM",false,["encrypt","decrypt"]);return fam.key}
+async function pipe(bytes,stream){return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer())}
+async function seal(obj){
+  let data=new TextEncoder().encode(JSON.stringify(obj)),z="p";
+  if(typeof CompressionStream==="function"){try{data=await pipe(data,new CompressionStream("gzip"));z="z"}catch(e){}}
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await famKey(),data);
+  const all=new Uint8Array(12+ct.byteLength);all.set(iv);all.set(new Uint8Array(ct),12);
+  return z+"."+b64u(all);
+}
+async function unseal(enc){
+  const [z,b]=enc.split(".");const all=unb64u(b);
+  let data=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:all.slice(0,12)},await famKey(),all.slice(12)));
+  if(z==="z")data=await pipe(data,new DecompressionStream("gzip"));
+  return JSON.parse(new TextDecoder().decode(data));
+}
+/* What gets shared: recent weeks, settings, pantry, extras */
+function shared(o){
+  const cut=ymd(addDays(sunday(today),-7*16));
+  const weeks={},extras={};
+  Object.keys(o.weeks||{}).filter(k=>k>=cut).forEach(k=>weeks[k]=o.weeks[k]);
+  Object.keys(o.extras||{}).filter(k=>k>=cut).forEach(k=>extras[k]=o.extras[k]);
+  return {weeks,extras,settings:o.settings,pantry:o.pantry||""};
+}
+const parts=o=>{const r={settings:JSON.stringify(o.settings||null),pantry:JSON.stringify(o.pantry||"")};Object.keys(o.weeks||{}).forEach(k=>r["w:"+k]=JSON.stringify(o.weeks[k]));Object.keys(o.extras||{}).forEach(k=>r["x:"+k]=JSON.stringify(o.extras[k]));return r};
+/* 3-way merge, part by part: keep the remote copy, except parts only this phone changed */
+function merge(b,l,r){
+  const B=parts(b||{}),L=parts(l),out=clone(r);out.weeks=out.weeks||{};out.extras=out.extras||{};
+  Object.keys(L).forEach(k=>{if(L[k]===B[k])return;const v=JSON.parse(L[k]);
+    if(k==="settings")out.settings=v;else if(k==="pantry")out.pantry=v;else if(k[0]==="w")out.weeks[k.slice(2)]=v;else out.extras[k.slice(2)]=v});
+  Object.keys(B).forEach(k=>{if(k in L)return;if(k[0]==="w")delete out.weeks[k.slice(2)];else if(k[0]==="x")delete out.extras[k.slice(2)]});
+  return out;
+}
+const dirty=()=>base&&JSON.stringify(parts(shared(S)))!==JSON.stringify(parts(base));
+function adopt(next){
+  const keep=S.weeks;S=Object.assign({},S,next);
+  Object.keys(keep).forEach(k=>{if(!(k in S.weeks)&&k<ymd(addDays(sunday(today),-7*16)))S.weeks[k]=keep[k]});
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+function showSync(){
+  const el=$("sync");if(!el)return;el.hidden=!fam;if(!fam)return;
+  el.textContent=syncErr?"משותף · לא מסונכרן":pushing||dirty()?"משותף · שומר…":"משותף · מעודכן";
+  el.title=syncErr||(lastSync?"עודכן "+new Date(lastSync).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}):"");
+}
+function typing(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.type!=="checkbox"}
+function refreshUI(){if(typing())return;render();if(open&&!$("sheet").hidden)showMeal()}
+async function pull(){
+  if(!fam||busy)return;
+  try{
+    const r=await fetch(API+"/?noga="+fam.id,{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status===404?"האחסון המשותף עוד לא מחובר":"שגיאה "+r.status);
+    const j=await r.json();syncErr="";lastSync=Date.now();
+    if(!j.rev){if(dirty()||!base)schedulePush(0);showSync();return}
+    if(j.rev===rev){showSync();return}
+    const remote=await unseal(j.enc);
+    adopt(merge(base,shared(S),remote));base=clone(remote);rev=j.rev;keepBase();
+    if(dirty())schedulePush(0);
+    refreshUI();showSync();
+  }catch(e){syncErr=e&&e.name==="OperationError"?"הקישור לא תקין":(e.message||"אין חיבור");showSync()}
+}
+function schedulePush(ms){if(!fam)return;clearTimeout(pushT);pushT=setTimeout(push,ms==null?900:ms);showSync()}
+async function push(){
+  if(!fam)return;if(pushing){again=true;return}
+  if(base&&!dirty()){showSync();return}
+  pushing=true;showSync();
+  try{
+    for(let tries=0;tries<3;tries++){
+      const snap=shared(S);
+      const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({nogaSave:{id:fam.id,rev,enc:await seal(snap)}})});
+      if(r.status===409){const j=await (await fetch(API+"/?noga="+fam.id,{cache:"no-store"})).json();const remote=j.enc?await unseal(j.enc):{weeks:{},extras:{}};adopt(merge(base,shared(S),remote));base=clone(remote);rev=j.rev;refreshUI();continue}
+      if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.code==="full"?"אי אפשר ליצור עוד תפריטים משותפים":r.status===404?"האחסון המשותף עוד לא מחובר":"שגיאה "+r.status)}
+      const j=await r.json();rev=j.rev;base=clone(snap);keepBase();syncErr="";lastSync=Date.now();break;
+    }
+  }catch(e){syncErr=e.message||"אין חיבור"}
+  pushing=false;showSync();if(again){again=false;schedulePush(300)}
+}
+function keepBase(){try{fam&&base?localStorage.setItem(SKEY,JSON.stringify({id:fam.id,rev,base})):localStorage.removeItem(SKEY)}catch(e){}}
+function storeFam(){try{fam?localStorage.setItem(FKEY,fam.id+"."+fam.k):localStorage.removeItem(FKEY)}catch(e){}}
+async function joinFam(f,isNew){
+  fam={id:f.id,k:f.k};rev=0;syncErr="";storeFam();
+  base=isNew?null:clone(shared(S)); /* joining: the shared menu wins over this phone's copy */
+  if(location.hash!=="#f="+fam.id+"."+fam.k)history.replaceState(null,"",location.pathname+"#f="+fam.id+"."+fam.k);
+  if(isNew)await push();else await pull();
+  render();
+}
+function vFamily(){
+  if(!CAN_SYNC)return `<div class="panel"><h2>תפריט משפחתי משותף</h2><p class="status" style="margin:0">השיתוף עובד באתר עצמו, lironsofer.online/nogaeat.</p></div>`;
+  if(!fam)return `<div class="panel"><h2>תפריט משפחתי משותף</h2><p class="status" style="margin:0 0 10px">יוצרים קישור משפחתי, שולחים אותו לגלה, ושתיכן רואות ועורכות את אותו תפריט, רשימת קניות ויומן. התפריט נשמר מוצפן, ורק מי שיש לו את הקישור יכול לפתוח אותו.</p>
+  <div class="bar"><button class="btn pri" id="famnew">יצירת קישור משפחתי</button><span class="status" id="famst"></span></div>
+  <h3 style="font-size:16px;margin:14px 0 4px">קיבלתם קישור?</h3><form id="famjoin" class="row"><input type="text" id="famin" placeholder="הדביקו כאן את הקישור המשפחתי" dir="ltr"><button class="btn">הצטרפות</button></form></div>`;
+  const link=famLink(),wa="https://wa.me/?text="+encodeURIComponent("התפריט של נוגה, לפתוח ולהוסיף למסך הבית: "+link);
+  return `<div class="panel"><h2>תפריט משפחתי משותף</h2><p class="status" style="margin:0">המכשיר הזה מחובר. כל שינוי נשמר ומופיע גם אצל מי שיש לו את הקישור.</p>
+  <div class="famlink">${esc(link)}</div>
+  <div class="bar" style="margin:0"><button class="btn pri" id="famcopy">העתקת הקישור</button><a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button class="btn" id="famoff">ניתוק המכשיר</button><span class="status" id="famst">${esc(syncErr)}</span></div>
+  <p class="status" style="margin:10px 0 0">שמרו על הקישור פרטי: מי שיש לו אותו יכול לראות ולערוך את התפריט.</p></div>`;
+}
+let famOffAsk=false;
+function bindFamily(){
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on("famnew",async()=>{const st=$("famst");if(st)st.textContent="יוצר…";
+    await joinFam({id:b64u(crypto.getRandomValues(new Uint8Array(18))),k:b64u(crypto.getRandomValues(new Uint8Array(32)))},true);
+    if(syncErr){const e=$("famst");if(e){e.textContent=syncErr;e.className="status err"}}});
+  const jf=$("famjoin");if(jf)jf.onsubmit=async e=>{e.preventDefault();const f=parseFam($("famin").value);const st=$("famst");
+    if(!f){if(st){st.textContent="זה לא נראה כמו קישור משפחתי.";st.className="status err"}return}
+    await joinFam(f,false)};
+  on("famcopy",async()=>{const st=$("famst");try{await navigator.clipboard.writeText(famLink());st.textContent="הקישור הועתק."}catch(e){st.textContent="ההעתקה לא מתאפשרת, סמנו את הקישור והעתיקו ידנית."}});
+  on("famoff",()=>{const st=$("famst");if(!famOffAsk){famOffAsk=true;setTimeout(()=>famOffAsk=false,6000);st.textContent="לחצו שוב כדי לנתק. התפריט יישאר במכשיר, אבל לא יתעדכן.";return}
+    fam=null;base=null;rev=0;storeFam();keepBase();history.replaceState(null,"",location.pathname);render();showSync()});
+}
+async function startSync(){
+  if(!CAN_SYNC||!window.crypto||!crypto.subtle)return;
+  let stored=null;try{stored=parseFam("f="+(localStorage.getItem(FKEY)||""))}catch(e){}
+  const fromLink=parseFam(location.hash);
+  if(fromLink&&(!stored||stored.id!==fromLink.id))return joinFam(fromLink,false);
+  if(stored){fam=stored;if(!fromLink)history.replaceState(null,"",location.pathname+"#f="+fam.id+"."+fam.k);
+    let sb=null;try{sb=JSON.parse(localStorage.getItem(SKEY)||"null")}catch(e){}
+    if(sb&&sb.id===fam.id&&sb.base){base=sb.base;rev=sb.rev||0}else{base=clone(shared(S));rev=0}
+    showSync();await pull()}
+}
+setInterval(()=>{if(fam&&document.visibilityState==="visible"&&!pushing)pull()},20000);
+document.addEventListener("visibilitychange",()=>{if(fam&&document.visibilityState==="visible")pull()});
+window.addEventListener("hashchange",()=>{const f=parseFam(location.hash);if(f&&(!fam||f.id!==fam.id))joinFam(f,false)});
+
 render();
+startSync();
 (async()=>{try{sample=window.claude&&window.claude.use?await window.claude.use("sample"):null}catch(e){sample=null}render()})();
 }
 </script>
