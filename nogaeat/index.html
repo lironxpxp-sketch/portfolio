@@ -316,26 +316,27 @@ const MEAL_SHAPE=`{"day":0,"slot":"afternoon","name":"שם המנה העיקרי
 const SIDES_RULE="Each meal = ONE main dish (name, recipe) plus 0–2 simple sides listed separately in \"sides\" (fruit, raw or steamed vegetables, bread, yogurt…), never folded into the main dish's name.";
 const RECIPE_SHAPE=`{"servings":"למשל: ארוחה משפחתית, 4 מנות","ingredients":[{"item":"שם מרכיב פשוט","qty":2,"unit":"one of: ${Object.values(UNITS).join(" | ")}","aisle":"one of: ${AISLES.join(" | ")}"}],"steps":["..."],"tips":"משפט או שניים: בטיחות, מרקם או תזונה","portion":"כמה נגה אוכלת מתוך המתכון, למשל: 5 פנקייקים מתוך כ-10","nutrition":${NUT}}`;
 const FULL_SHAPE=`${MEAL_SHAPE.slice(0,-3)},"nutrition":${NUT}}],"recipe":${RECIPE_SHAPE}}`;
-function pPlan(){
+function pPlan(days,already){
   const recent=Object.values(S.weeks).filter(w=>w.start!==ymd(wkStart)).flatMap(w=>w.meals.map(m=>m.name)).slice(-40);
-  const plan=DAYS.map((_,d)=>`day ${d}: ${schedFor(d).join(", ")||"none"}`).join("\n");
-  const n=DAYS.reduce((a,_,d)=>a+schedFor(d).length,0);
+  const plan=days.map(d=>`day ${d}: ${schedFor(d).join(", ")||"none"}`).join("\n");
+  const n=days.reduce((a,d)=>a+schedFor(d).length,0);
   return `${context()}
-Plan a full week (day 0 = Sunday … 6 = Saturday) with exactly these meal slots:
+We are planning the week (day 0 = Sunday … 6 = Saturday) in parts. Plan ONLY these days and meal slots now:
 ${plan}
-That is ${n} meals.
+That is ${n} meals.${already.length?`
+Already planned for the other days of this week (don't repeat them, and balance the week with them): ${already.join("; ")}.`:""}
 Nutrition across the week: iron-rich protein in the home lunches (chicken, beef or fish; fish at least once) and vegetarian protein or iron in most dinners (eggs, tofu, lentils, chickpeas, tahini, iron-fortified oats), vegetables every day, fruit most days, whole grains, 1–2 dairy portions a day. Pair plant iron with vitamin C.
 Diversity matters: use many dish types, e.g. pashtida/pie, salad, soup, patties/kofta, porridge, pancakes, egg dishes, grain dishes (majadra, ptitim, couscous, bulgur), stew, pita/sandwich, bowls, fruit snacks. Wake and prelunch snacks are small and quick. You may reuse a lunch or dinner as a later meal once or twice ("leftoverOf" = that dish's exact Hebrew name) to save cooking.
 Avoid repeating these recent dishes: ${recent.join("; ")||"none"}.
 ${SIDES_RULE}
-Return ONLY JSON: {"meals":[${MEAL_SHAPE}]} with exactly one item per slot listed above. groups lists only the food groups each dish really covers.`;
+Keep "desc" to a few words. Return ONLY minified JSON on one line, no spaces or line breaks: {"meals":[${MEAL_SHAPE}]} with exactly one item per slot listed above. groups lists only the food groups each dish really covers.`;
 }
 function pRecipes(list){
   return `${context()}
 Write toddler-friendly recipes for these dishes:
 ${list.map(m=>`- "${m.name}" — ${DAYS[m.day]}, ${SLOTS[m.slot][0]} — ${m.desc}${m.leftoverOf?` — LEFTOVER of "${m.leftoverOf}": only list fresh side items and how to reheat/serve`:""}`).join("\n")}
 Snacks, afternoon meals and dinners are toddler portions with few ingredients (dinner: no meat or fish, filling before bed); lunch is family-size with Noga's portion noted. Steps short and practical (2–6), including how to cut and serve for a 16-month-old. Recipes cover the main dish only, not the sides. Always fill "portion". ${NUT_NOTE}
-Return ONLY JSON: {"recipes":[{"name":"exact dish name from the list",${RECIPE_SHAPE.slice(1)}]}`;
+Return ONLY minified JSON on one line, no spaces or line breaks: {"recipes":[{"name":"exact dish name from the list",${RECIPE_SHAPE.slice(1)}]}`;
 }
 function pReplace(meals,wish,own){
   const keep=W().meals.filter(x=>!meals.some(m=>m.day+"-"+m.slot===x.id)).map(x=>`${DAYS[x.day]} ${SLOTS[x.slot][0]}: ${x.name}`).join("; ");
@@ -366,23 +367,42 @@ const chunk=(a,n)=>a.reduce((o,x,i)=>(i%n?o[o.length-1].push(x):o.push([x]),o),[
 const ERR={rate_limited:"יותר מדי בקשות כרגע. נסו שוב בעוד כמה דקות.",not_granted:"אין גישה ל-Claude כאן.",upstream_error:"לא הצלחתי להתחבר ל-Claude. בדקו את החיבור ונסו שוב."};
 function setStatus(t,err,id){const el=$(id||"status");if(el){el.textContent=t||"";el.className="status"+(err?" err":"")}}
 
+/* Plan the week in small parts so no single reply gets too long, then write recipes 3 at a time */
+const PLAN_PARTS=[[0,1,2],[3,4],[5],[6]];
+let lastMsg=null;
 async function planWeek(){
-  if(!sample||busy)return;busy=true;render();
+  if(!sample||busy)return;busy=true;lastMsg=null;render();
+  const old=W(), meals=[], seen={}, failed=[];let lastErr=null;
+  const parts=PLAN_PARTS.map(ds=>ds.filter(d=>schedFor(d).length)).filter(ds=>ds.length);
+  const steps=parts.length+1;
   try{
-    setStatus("Claude מתכנן את השבוע… (1/2)");
-    const d=await sample.json(pPlan(),{task:"copy",cache:false});
-    const seen={},meals=[];
-    (d&&d.meals||[]).forEach(m=>{const day=Number(m.day),slot=m.slot;if(!(day>=0&&day<=6)||!SLOTS[slot]||!m.name||seen[day+slot])return;seen[day+slot]=1;meals.push(mkMeal(m,day,slot))});
-    if(meals.length<6)throw{code:"bad"};
+    for(let i=0;i<parts.length;i++){
+      setStatus(`Claude מתכנן את השבוע… (${i+1}/${steps})`);
+      let got=null;
+      for(let tries=0;tries<2&&!got;tries++){
+        try{const d=await sample.json(pPlan(parts[i],meals.map(m=>`${DAYS[m.day]} ${SLOTS[m.slot][0]}: ${m.name}`)),{task:"copy",cache:false});got=(d&&d.meals)||null}
+        catch(e){lastErr=e;if(e&&(e.code==="rate_limited"||e.code==="not_granted"))throw e}
+      }
+      const before=meals.length;
+      (got||[]).forEach(m=>{const day=Number(m.day),slot=m.slot;if(!parts[i].includes(day)||!SLOTS[slot]||!m.name||seen[day+slot])return;seen[day+slot]=1;meals.push(mkMeal(m,day,slot))});
+      if(meals.length===before)failed.push(...parts[i]);
+    }
+    if(!meals.length)throw lastErr||{code:"bad"};
+    /* days that didn't come back keep their old meals */
+    if(old&&failed.length)old.meals.filter(m=>failed.includes(m.day)).forEach(m=>meals.push(m));
     meals.sort((a,b)=>a.day-b.day||SLOTKEYS.indexOf(a.slot)-SLOTKEYS.indexOf(b.slot));
     const w={start:ymd(wkStart),meals,checked:{},source:"claude"};
     S.weeks[w.start]=w;save();render();
-    setStatus("כותב את המתכונים… (2/2)");
-    await Promise.all(chunk(meals,4).map(g=>fetchRecipes(g)));
-    const missing=meals.filter(m=>!m.recipe).length;
-    save();busy=false;render();fillNutrition(w);
-    setStatus(missing?`${missing} מתכונים לא הגיעו. פתחו את הארוחה ולחצו "קבלת מתכון".`:"השבוע מוכן. לחצו על ארוחה למתכון או להחלפה.",!!missing);
-  }catch(e){busy=false;render();setStatus(ERR[e&&e.code]||"התכנון לא חזר כמו שצריך. נסו שוב.",true)}
+    setStatus(`כותב את המתכונים… (${steps}/${steps})`);
+    const todo=meals.filter(m=>!m.recipe);
+    for(const g of chunk(chunk(todo,3),4))await Promise.all(g.map(x=>fetchRecipes(x)));
+    const missing=todo.filter(m=>!m.recipe).length;
+    busy=false;save();
+    lastMsg=failed.length?[`ימים שלא תוכננו מחדש: ${[...new Set(failed)].map(d=>DAYS[d]).join(", ")}. נסו שוב בעוד רגע.`,true]
+      :missing?[`${missing} מתכונים לא הגיעו. פתחו את הארוחה ← "קבלת מתכון".`,true]:["השבוע החדש מוכן",false];
+    render();if(!failed.length&&!missing)toast("השבוע החדש מוכן");
+    fillNutrition(w);
+  }catch(e){busy=false;lastMsg=[(ERR[e&&e.code]||"התכנון לא הצליח. נסו שוב.")+(e&&e.code&&!ERR[e.code]?` (${e.code})`:""),true];render()}
 }
 async function fetchRecipes(list){
   if(!list.length)return;
@@ -481,7 +501,7 @@ const IC={spark:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L
 function vWeek(){
   const w=W();
   const aiBtn=w?`<button class="icb lab" id="plan" ${!sample||busy?"disabled":""} aria-label="תכנון שבוע חדש עם Claude">${IC.spark}שבוע חדש</button>`:`<button class="btn pri" id="plan" ${!sample||busy?"disabled":""}>${IC.spark}תכנון שבוע</button>`;
-  if(!w)return `<div class="empty"><h2>אין תפריט לשבוע הזה</h2><div class="bar" style="justify-content:center;margin:14px 0 0">${aiBtn}<button class="btn" id="starter">תפריט בסיס</button></div><p class="status" id="status"></p></div>`;
+  if(!w)return `<div class="empty"><h2>אין תפריט לשבוע הזה</h2><div class="bar" style="justify-content:center;margin:14px 0 0">${aiBtn}<button class="btn" id="starter">תפריט בסיס</button></div><p class="${lastMsg&&lastMsg[1]?"status err":"status"}" id="status">${lastMsg?esc(lastMsg[0]):""}</p></div>`;
   const d=curDay, date=addDays(wkStart,d);
   const slots=[...new Set([...schedFor(d),...w.meals.filter(m=>m.day===d).map(m=>m.slot)])].sort((a,b)=>SLOTKEYS.indexOf(a)-SLOTKEYS.indexOf(b));
   const day=w.meals.filter(m=>m.day===d), got=new Set(day.flatMap(allGroups));
@@ -492,7 +512,7 @@ function vWeek(){
     return `<button class="meal${sel.has(id)?" sel":""}" data-m="${id}" style="--k:${KINDS[m.kind]}"><span class="tc">${SICON[s]}<span class="t">${esc(t)}</span></span><span><span class="s">${SLOTS[s][0]}${kc(mealN(m))?" · "+kc(mealN(m)):""}${m.log&&ATE[m.log.ate]?`<span class="badge" style="--bc:${ATEC[m.log.ate]}">${ATE[m.log.ate]}</span>`:""}</span><span class="nm">${esc(m.name)}</span>${(m.recipe&&m.recipe.portion)||(m.sides&&m.sides.length)?`<span class="sd">${m.recipe&&m.recipe.portion?esc(m.recipe.portion):""}${m.recipe&&m.recipe.portion&&m.sides.length?" · ":""}${m.sides.length?"+ "+m.sides.map(x=>esc(x.name)).join(", "):""}</span>`:""}</span><span class="go" aria-hidden="true">‹</span></button>`}).join("");
   return `<div class="dayhead"><h2>${d===6?"שבת":"יום "+DAYS[d]} <span class="status" style="font-weight:400">${fmt(date)}${dany?" · ≈"+Math.round(dk)+" קק״ל":""}</span></h2><div class="acts">${aiBtn}<button class="icb lab" id="selmode" aria-pressed="${selMode}" aria-label="בחירת כמה ארוחות להחלפה">${IC.check}${selMode?"סיום":"בחירה"}</button></div></div>
   <div class="pills" style="margin:-4px 0 14px">${pills}</div>
-  <p class="status" id="status"></p>
+  <p class="${lastMsg&&lastMsg[1]?"status err":"status"}" id="status">${lastMsg?esc(lastMsg[0]):""}</p>
   <div class="meals" id="meals">${cards||`<div class="empty"><p class="status" style="margin:0">אין ארוחות ביום הזה. אפשר להוסיף בהגדרות.</p></div>`}</div>`;
 }
 const norm=s=>String(s).replace(/[()'"״׳.,\d%]/g," ").replace(/\s+/g," ").trim();
